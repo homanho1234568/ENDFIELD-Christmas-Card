@@ -2693,3 +2693,6 @@ body[data-design="c"] .cover-deco { color: #F5E9D2; }
 .cover-deco .deco-big { display: none; }
 .cover-deco.is-horizontal .deco-small, .cover-deco.is-vertical .deco-small { font-size: 11px; }
 .cover-deco.is-vertical { width: 34px; }
+.top-meta-row { display: none !important; }
+.bot-stamp { font-size: 0 !important; line-height: 0; }
+.bot-stamp .bot-from { font-size: 11px; line-height: 1.4; display: block; margin: 0; }
