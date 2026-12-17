@@ -2062,3 +2062,20 @@ body[data-design="c"] .env-address {
   padding-left: 0;
   padding-right: 9px;
 }
+
+/* Layout polish from live check */
+body[data-design="a"] .cover-layout::after { right: 4px; font-size: clamp(96px, 26vw, 164px); }
+body[data-design="a"] .top-layout .top-meta-row {
+  background: var(--ink);
+  color: var(--paper-ivory);
+  padding: 5px 9px;
+}
+body[data-design="a"] .art-mat { box-shadow: 14px 14px 0 rgba(217, 138, 61, 0.55); }
+body[data-design="b"] .cover-layout::after { top: 50%; opacity: 0.3; }
+body[data-design="c"] .env-address { right: clamp(20px, 4.5vw, 30px); padding-right: 12px; }
+body[data-design="c"] .bot-blessing { margin: 0; }
+body[data-design="c"] .blessing-line { padding: 4px 0; }
+body[data-design="c"] .bot-footer { gap: 4px; padding-bottom: 4px; }
+body[data-design="c"] .me-plaque { width: clamp(56px, 13vw, 80px); height: clamp(34px, 8vw, 48px); }
+body[data-design="c"] .bot-stamp br { display: none; }
+body[data-design="c"] .bot-stamp { letter-spacing: 0.14em; }
