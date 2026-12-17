@@ -2449,3 +2449,38 @@ body[data-design="c"] .cover-num {
   opacity: 0.55;
   -webkit-text-stroke-color: rgba(232, 201, 122, 0.8);
 }
+
+/* Readability pass + art-first cover */
+body { --bless-ink: #1C1C1C; }
+body[data-design="c"] { --bless-ink: #F5E9D2; }
+.blessing-line {
+  color: var(--custom-ink, var(--bless-ink));
+  font-weight: 700;
+  font-size: clamp(12px, 2.9vw, 16.5px);
+  line-height: 1.55;
+}
+.bot-merry { color: var(--bless-ink); }
+body[data-design="c"] .bot-merry { color: transparent; }
+.bot-footer-stamp, .bot-from { color: var(--bless-ink); opacity: 0.85; font-weight: 700; }
+.top-fields div, .top-design-title { color: var(--bless-ink); font-weight: 700; }
+body[data-design="c"] .top-fields div, body[data-design="c"] .top-design-title { color: #F5E9D2; }
+.env-address, .env-label { font-weight: 700; }
+
+/* Cover: artwork as large as possible, almost no text over it */
+.cover-art { object-fit: cover; object-position: center; }
+.cover-shade { display: none; }
+.cover-title-wrap, .cover-top-tag, .cover-num, .cover-cn-vertical,
+.cover-layout .tri-strip, .cover-layout .contour-layer { display: none !important; }
+.cover-layout { justify-content: flex-end; padding: 0; }
+.btn-open-card {
+  position: relative;
+  z-index: 5;
+  margin: 0 auto 14px;
+  padding: 8px 22px;
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  background: rgba(18, 18, 18, 0.72);
+  color: #FFF7E8;
+  border: 1px solid rgba(255, 247, 232, 0.55);
+  backdrop-filter: none;
+}
