@@ -18,7 +18,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230c0d0f'/%3E%3Cpath d='M32 8 56 32 32 56 8 32Z' fill='none' stroke='%23FFE600' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23FFE600'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@50..125,100..900&family=Cormorant+Garamond:ital,wght@1,700&family=JetBrains+Mono:wght@400;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@50..125,100..900&family=Cormorant+Garamond:ital,wght@1,700&family=JetBrains+Mono:wght@400;700&family=Noto+Serif+TC:wght@500;700&family=Ma+Shan+Zheng&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body data-stage="input" data-design="a" data-tint="warm">
@@ -85,9 +85,14 @@
             <path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1" />
             <polygon points="12,7 17,12 12,17 7,12" fill="currentColor" fill-opacity="0.22" />
           </svg>
+          <span class="seal-char" id="sealChar" aria-hidden="true"></span>
         </button>
       </div>
-      <div class="env-hint">點擊火漆封蠟拆開信封</div>
+      <div class="env-hint" id="envHint">點擊火漆封蠟拆開信封</div>
+      <div class="countdown-box" id="countdownBox" hidden>
+        <div class="countdown-label">// 時光倒數鎖 · 距離拆封</div>
+        <div class="countdown-time" id="countdownTime">--:--:--</div>
+      </div>
     </div>
   </section>
 
@@ -120,10 +125,22 @@
                 <span class="bot-recipient-tag" id="botRecipient">TO // 指揮官</span>
               </div>
 
+              <div class="sticker sticker--bot-l" data-sticker="0" aria-hidden="true"></div>
+              <div class="sticker sticker--bot-r" data-sticker="2" aria-hidden="true"></div>
               <div class="bot-blessing" id="botBlessing"></div>
+              <figure class="polaroid" id="polaroid" hidden>
+                <img id="polaroidImg" alt="拍立得相片" />
+                <figcaption id="polaroidCap">WINTER 2026</figcaption>
+              </figure>
+              <div class="voice-bar" id="voiceBar" hidden>
+                <button class="voice-play" id="voicePlay" type="button" aria-label="播放語音祝福">▶</button>
+                <span class="voice-wave" aria-hidden="true"></span>
+                <span class="voice-label">語音祝福</span>
+                <audio id="voiceAudio" preload="metadata"></audio>
+              </div>
 
               <div class="bot-footer">
-                <div class="bot-stamp">ENDFIELD // 2026.12<br />WINTER EDITION</div>
+                <div class="bot-stamp">ENDFIELD // 2026.12<br /> WINTER EDITION<div class="bot-from" id="botFrom"></div></div>
                 <div class="me-plaque" id="mePlaque" aria-label="Me 手寫簽名">
                   <svg viewBox="0 0 260 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Me">
                     <g class="me-sig-group">
@@ -138,6 +155,11 @@
             </div>
           </div>
 
+          <div class="frost-layer" id="frostLayer" hidden>
+            <div class="frost-hint">手指抹霜揭開祝福</div>
+            <button class="mini-btn frost-btn" id="btnDefrost" type="button">一鍵除霜</button>
+          </div>
+
           <div class="card-edge edge-left" aria-hidden="true"></div>
           <div class="card-edge edge-right" aria-hidden="true"></div>
 
@@ -148,6 +170,20 @@
           <div class="lid-hinge" id="lidHinge">
             <div class="lid-face lid-front" id="cardCover">
               <div class="sheet-inner-clip cover-layout">
+                <img id="cardArtImg" class="cover-art is-hidden" alt="終末地聖誕插畫" referrerpolicy="no-referrer" decoding="async" />
+                <div class="cover-shade" aria-hidden="true"></div>
+                <div class="art-loading cover-loading" id="artLoading">
+                  <span id="artLoadingText">SIGNAL DECODING // E0xfif9</span>
+                  <div class="scan-bar"></div>
+                </div>
+                <div class="art-error cover-error" id="artError">
+                  <div class="art-error-code" id="artErrorCode">meee.com.tw/E0xfif9</div>
+                  <div class="art-error-msg" id="artErrorMsg">插畫暫時無法載入，請稍後重試。</div>
+                  <div class="art-error-actions">
+                    <button class="mini-btn" id="btnRetryImg" type="button">重試載入</button>
+                    <button class="mini-btn secondary" id="btnOpenManager" type="button" hidden>圖片管理 / 本機匯入</button>
+                  </div>
+                </div>
                 <div class="cotton-grain"></div>
                 <div class="contour-layer" id="coverContours"></div>
                 <div class="gold-frame"></div>
@@ -184,19 +220,17 @@
                   <span id="cardCode">EF-XMAS-01</span>
                 </div>
 
-                <div class="art-mat">
-                  <img id="cardArtImg" alt="終末地聖誕插畫" referrerpolicy="no-referrer" decoding="async" class="is-hidden" />
-                  <div class="art-loading" id="artLoading">
-                    <span id="artLoadingText">SIGNAL DECODING // E0xfif9</span>
-                    <div class="scan-bar"></div>
+                <div class="top-design">
+                  <div class="top-design-title">// WINTER ARCHIVE</div>
+                  <div class="sticker-stage" aria-hidden="true">
+                    <div class="sticker sticker--a" data-sticker="0"></div>
+                    <div class="sticker sticker--b" data-sticker="1"></div>
+                    <div class="sticker sticker--c" data-sticker="2"></div>
                   </div>
-                  <div class="art-error" id="artError">
-                    <div class="art-error-code" id="artErrorCode">meee.com.tw/E0xfif9</div>
-                    <div class="art-error-msg" id="artErrorMsg">插畫暫時無法載入，請稍後重試。</div>
-                    <div class="art-error-actions">
-                      <button class="mini-btn" id="btnRetryImg" type="button">重試載入</button>
-                      <button class="mini-btn secondary" id="btnOpenManager" type="button" hidden>圖片管理 / 本機匯入</button>
-                    </div>
+                  <div class="top-fields">
+                    <span>TO │ <b id="topToName">指揮官</b></span>
+                    <span>FROM │ <b id="topFromName">ENDFIELD</b></span>
+                    <span>DATE │ 2026.12.25</span>
                   </div>
                 </div>
 
@@ -217,12 +251,17 @@
       <button class="dock-btn" id="btnBot" type="button">▼ 下頁</button>
       <button class="dock-btn" id="btnShuffle" type="button">換一張</button>
       <button class="dock-btn" id="btnShare" type="button">分享</button>
+      <button class="dock-btn" id="btnMaker" type="button">✎ 製作</button>
       <button class="dock-btn" id="btnMore" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="moreMenu">更多</button>
       <div class="more-menu" id="moreMenu" role="menu" aria-label="更多操作" hidden>
         <button class="more-btn" id="btnDesign" type="button" role="menuitem">設計：01 暖桃</button>
         <button class="more-btn" id="btnReplay" type="button" role="menuitem">重播開卡</button>
         <button class="more-btn" id="btnSound" type="button" role="menuitem" aria-pressed="true">音效：開</button>
         <button class="more-btn" id="btnRename" type="button" role="menuitem">重填名字</button>
+        <button class="more-btn" id="btnPoem" type="button" role="menuitem">冬日詩籤</button>
+        <button class="more-btn" id="btnGyro" type="button" role="menuitem" aria-pressed="false">體感3D：關</button>
+        <button class="more-btn" id="btnViewArt" type="button" role="menuitem">查看插畫</button>
+        <button class="more-btn" id="btnDownload" type="button" role="menuitem">下載紀念圖</button>
         <button class="more-btn" id="btnImgSrc" type="button" role="menuitem" hidden>圖片源<span class="dock-alert-dot"></span></button>
       </div>
     </nav>
@@ -248,8 +287,165 @@
     </div>
   </div>
 
+
+  <!-- Card Maker Wizard (hug-man style) -->
+  <div class="drawer-backdrop" id="makerDrawer" role="dialog" aria-modal="true" aria-label="製作專屬聖誕賀卡" aria-hidden="true">
+    <div class="drawer-panel maker-panel">
+      <div class="drawer-head">
+        <span class="drawer-title">✎ 製作專屬 3D 聖誕賀卡</span>
+        <button class="mini-btn secondary" id="btnCloseMaker" type="button">關閉</button>
+      </div>
+      <div class="maker-tabs" role="tablist">
+        <button class="maker-tab is-active" data-tab="0" type="button">1 揀款式</button>
+        <button class="maker-tab" data-tab="1" type="button">2 祝福內容</button>
+        <button class="maker-tab" data-tab="2" type="button">3 相片語音</button>
+        <button class="maker-tab" data-tab="3" type="button">4 特效音樂</button>
+        <button class="maker-tab" data-tab="4" type="button">5 火漆機關</button>
+      </div>
+
+      <div class="maker-page is-active" data-page="0">
+        <div class="maker-label">// 揀款式（封面插畫 + 內頁設計）</div>
+        <div class="maker-cards" id="makerCards"></div>
+        <div class="maker-label">// 內頁設計</div>
+        <div class="maker-opts" id="makerDesigns">
+          <button class="maker-opt" data-design-opt="auto" type="button">自動配色</button>
+          <button class="maker-opt" data-design-opt="a" type="button">01 暖桃</button>
+          <button class="maker-opt" data-design-opt="b" type="button">02 冷庫</button>
+          <button class="maker-opt" data-design-opt="c" type="button">03 夜班</button>
+        </div>
+      </div>
+
+      <div class="maker-page" data-page="1">
+        <label class="maker-label" for="tplSelect">// 祝詞範本</label>
+        <select class="maker-input" id="tplSelect">
+          <option value="">自訂內容</option>
+          <option value="warm">溫馨冬日寄語</option>
+          <option value="friend">致最好的朋友</option>
+          <option value="lover">致摯愛的另一半</option>
+          <option value="teacher">致敬愛的師長</option>
+          <option value="family">致親愛的家人</option>
+        </select>
+        <label class="maker-label" for="mkTo">收件人稱呼</label>
+        <input class="maker-input" id="mkTo" maxlength="24" placeholder="例如：小明" />
+        <label class="maker-label" for="mkFrom">你的署名</label>
+        <input class="maker-input" id="mkFrom" maxlength="24" placeholder="例如：你的好友" />
+        <label class="maker-label" for="mkTitle">賀卡主標題</label>
+        <input class="maker-input" id="mkTitle" maxlength="32" placeholder="Merry Christmas" />
+        <label class="maker-label" for="mkBody">祝福內文（每行一句）</label>
+        <textarea class="maker-input maker-textarea" id="mkBody" rows="5" maxlength="240" placeholder="寫低你嘅祝福…"></textarea>
+        <div class="maker-label">// 字體風格</div>
+        <div class="maker-opts" id="mkFonts">
+          <button class="maker-opt" data-font="classic" type="button">經典明體</button>
+          <button class="maker-opt" data-font="brush" type="button">毛筆行書</button>
+          <button class="maker-opt" data-font="round" type="button">清新圓體</button>
+        </div>
+        <div class="maker-label">// 墨水顏色</div>
+        <div class="maker-opts" id="mkInks">
+          <button class="maker-opt" data-ink="" type="button">跟設計</button>
+          <button class="maker-opt" data-ink="#14524E" type="button">松墨綠</button>
+          <button class="maker-opt" data-ink="#7A1E2B" type="button">酒紅墨</button>
+          <button class="maker-opt" data-ink="#9A6B1E" type="button">古銅金</button>
+          <button class="maker-opt" data-ink="#1E3A6E" type="button">星藍墨</button>
+        </div>
+      </div>
+
+      <div class="maker-page" data-page="2">
+        <div class="maker-label">// 拍立得相片（貼在內頁，本機保存）</div>
+        <input type="file" id="mkPhoto" accept="image/*" class="maker-input" />
+        <button class="mini-btn secondary" id="btnRemovePhoto" type="button">移除相片</button>
+        <div class="maker-label">// 15 秒語音祝福（本機錄製）</div>
+        <button class="mini-btn" id="btnRecord" type="button">● 開始錄音</button>
+        <span class="maker-note" id="recordNote">未錄製</span>
+        <p class="maker-note">相片同語音只保存在呢部裝置，分享連結唔會包含佢哋。</p>
+      </div>
+
+      <div class="maker-page" data-page="3">
+        <div class="maker-label">// 背景特效（可多選）</div>
+        <div class="maker-opts" id="mkFx">
+          <button class="maker-opt" data-fx="snow" type="button">❄ 飛雪</button>
+          <button class="maker-opt" data-fx="star" type="button">✨ 星光</button>
+          <button class="maker-opt" data-fx="heart" type="button">💖 愛心</button>
+          <button class="maker-opt" data-fx="confetti" type="button">🎄 彩屑</button>
+          <button class="maker-opt" data-fx="aurora" type="button">🌌 極光</button>
+          <button class="maker-opt" data-fx="bubble" type="button">🫧 氣泡</button>
+        </div>
+        <div class="maker-label">// 背景音樂</div>
+        <div class="maker-opts" id="mkMusic">
+          <button class="maker-opt" data-music="piano" type="button">🎹 冬夜鋼琴</button>
+          <button class="maker-opt" data-music="box" type="button">🔔 八音盒</button>
+          <button class="maker-opt" data-music="jazz" type="button">🎷 爵士夜</button>
+          <button class="maker-opt" data-music="off" type="button">🔇 靜音</button>
+        </div>
+      </div>
+
+      <div class="maker-page" data-page="4">
+        <div class="maker-label">// 火漆顏色</div>
+        <div class="maker-opts" id="mkWax">
+          <button class="maker-opt wax-opt" data-wax="#8E2434" type="button" style="--wax:#8E2434">酒紅蠟</button>
+          <button class="maker-opt wax-opt" data-wax="#14524E" type="button" style="--wax:#14524E">墨綠蠟</button>
+          <button class="maker-opt wax-opt" data-wax="#B08A3E" type="button" style="--wax:#B08A3E">古銅蠟</button>
+          <button class="maker-opt wax-opt" data-wax="#2456C8" type="button" style="--wax:#2456C8">星藍蠟</button>
+          <button class="maker-opt wax-opt" data-wax="#A85B2A" type="button" style="--wax:#A85B2A">赭石蠟</button>
+        </div>
+        <label class="maker-label" for="mkSeal">銅模鋼印單字</label>
+        <input class="maker-input" id="mkSeal" maxlength="2" placeholder="例如：福" />
+        <div class="maker-label">// 拆封機關</div>
+        <div class="maker-opts" id="mkTrick">
+          <button class="maker-opt" data-trick="" type="button">無機關</button>
+          <button class="maker-opt" data-trick="frost" type="button">❄ 手指抹霜</button>
+        </div>
+        <label class="maker-label" for="mkUnlock">時光倒數鎖（指定拆封時間）</label>
+        <input class="maker-input" type="datetime-local" id="mkUnlock" />
+        <button class="mini-btn secondary" id="btnClearUnlock" type="button">立即拆封（清除倒數）</button>
+      </div>
+
+      <div class="maker-foot">
+        <button class="mini-btn secondary" id="btnMakerPreview" type="button">完成設定 · 全螢幕預覽</button>
+        <button class="mini-btn" id="btnMakerShare" type="button">生成連結與 QR Code</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share / QR Modal -->
+  <div class="drawer-backdrop" id="shareDrawer" role="dialog" aria-modal="true" aria-label="分享賀卡" aria-hidden="true">
+    <div class="drawer-panel share-panel">
+      <div class="drawer-head">
+        <span class="drawer-title">生成 QR 與分享</span>
+        <button class="mini-btn secondary" id="btnCloseShare" type="button">關閉</button>
+      </div>
+      <div class="qr-box" id="qrBox" aria-label="賀卡 QR Code"></div>
+      <input class="maker-input" id="shareLink" readonly />
+      <div class="share-actions">
+        <button class="mini-btn" id="btnCopyLink" type="button">複製連結</button>
+        <a class="mini-btn secondary share-wa" id="btnWhatsApp" target="_blank" rel="noopener">WhatsApp 分享</a>
+        <button class="mini-btn secondary" id="btnQrPoster" type="button">下載 QR 海報</button>
+        <button class="mini-btn secondary" id="btnMemorial" type="button">下載紀念圖片</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Winter Poem Modal -->
+  <div class="drawer-backdrop" id="poemDrawer" role="dialog" aria-modal="true" aria-label="冬日詩籤" aria-hidden="true">
+    <div class="drawer-panel poem-panel">
+      <div class="drawer-head">
+        <span class="drawer-title">冬日詩籤</span>
+        <button class="mini-btn secondary" id="btnClosePoem" type="button">關閉</button>
+      </div>
+      <div class="poem-card" id="poemCard">
+        <div class="poem-eyebrow">// WINTER POEM</div>
+        <div class="poem-text" id="poemText"></div>
+        <div class="poem-sign">ENDFIELD // 2026.12</div>
+      </div>
+      <div class="share-actions">
+        <button class="mini-btn" id="btnPoemAgain" type="button">再抽一籤</button>
+        <button class="mini-btn secondary" id="btnPoemDownload" type="button">下載 PNG 書籤</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <script src="script.js" defer></script>
 </body>
 </html>
