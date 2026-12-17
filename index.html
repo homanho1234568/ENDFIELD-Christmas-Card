@@ -4,26 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <title>領取你的聖誕卡 // ENDFIELD · 2026</title>
+  <meta name="description" content="來自塔衛二的冬日訊號：拆開信封，領取屬於你的終末地聖誕卡。" />
+  <meta name="theme-color" content="#0c0d0f" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="領取你的聖誕卡 // ENDFIELD · 2026" />
+  <meta property="og:description" content="來自塔衛二的冬日訊號：拆開信封，領取屬於你的終末地聖誕卡。" />
+  <meta property="og:url" content="https://christmas.homanho.top/" />
+  <meta property="og:image" content="https://christmas.homanho.top/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="領取你的聖誕卡 // ENDFIELD · 2026" />
+  <meta name="twitter:description" content="來自塔衛二的冬日訊號：拆開信封，領取屬於你的終末地聖誕卡。" />
+  <meta name="twitter:image" content="https://christmas.homanho.top/og-image.png" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230c0d0f'/%3E%3Cpath d='M32 8 56 32 32 56 8 32Z' fill='none' stroke='%23FFE600' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23FFE600'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600;1,700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,700&family=JetBrains+Mono:wght@400;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body data-stage="input">
-  <!-- SVG Cotton Paper Grain Filter -->
-  <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
-    <defs>
-      <filter id="cottonNoise" x="0%" y="0%" width="100%" height="100%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.76" numOctaves="3" stitchTiles="stitch" result="n" />
-        <feColorMatrix type="matrix" values="
-          0 0 0 0 0.56
-          0 0 0 0 0.48
-          0 0 0 0 0.34
-          0 0 0 0.22 0" in="n" />
-      </filter>
-    </defs>
-  </svg>
-
   <div class="global-bg" aria-hidden="true"></div>
   <div class="bg-contours" id="bgContours" aria-hidden="true"></div>
   <div class="ef-grid-overlay" aria-hidden="true"></div>
@@ -45,8 +43,9 @@
         <form id="nameForm" novalidate>
           <div class="ef-input-wrap" id="nameWrap">
             <label class="ef-label" for="nameInput">你的名字：</label>
-            <input id="nameInput" type="text" maxlength="24" autocomplete="name" placeholder="輸入名字…" />
+            <input id="nameInput" type="text" maxlength="24" autocomplete="name" placeholder="輸入名字…" aria-describedby="nameError" aria-invalid="false" />
           </div>
+          <p class="ef-error" id="nameError" role="alert" hidden></p>
           <button class="ef-submit" id="btnSubmitName" type="submit">確認</button>
         </form>
       </div>
@@ -58,7 +57,7 @@
        ======================================================================== -->
   <section id="envStage" class="stage" aria-label="拆開聖誕信封">
     <div class="envelope-wrap" id="envelopeWrap">
-      <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="點擊火漆封蠟拆開信封">
+      <div class="envelope" id="envelope">
         <div class="env-back"></div>
         <div class="env-card-slip" id="envCardSlip">
           <div class="cotton-grain"></div>
@@ -81,7 +80,7 @@
           <div class="env-flap-outer"><div class="cotton-grain"></div></div>
           <div class="env-flap-inner"><div class="contour-layer" id="linerContours"></div></div>
         </div>
-        <button class="wax-seal" id="waxSeal" type="button" aria-label="火漆封蠟">
+        <button class="wax-seal" id="waxSeal" type="button" aria-label="點擊火漆封蠟拆開信封">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
             <path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1" />
             <polygon points="12,7 17,12 12,17 7,12" fill="currentColor" fill-opacity="0.22" />
@@ -138,9 +137,12 @@
             </div>
           </div>
 
+          <!-- Continuous fold/spine bridging the two pages -->
+          <div class="card-spine" aria-hidden="true"></div>
+
           <!-- HINGED TOP LID: rotateX(0deg) = OPEN (UPRIGHT), rotateX(-180deg) = CLOSED -->
           <div class="lid-hinge" id="lidHinge">
-            <div class="lid-face lid-front" id="cardCover" role="button" tabindex="0" aria-label="點擊展開賀卡">
+            <div class="lid-face lid-front" id="cardCover">
               <div class="sheet-inner-clip cover-layout">
                 <div class="cotton-grain"></div>
                 <div class="contour-layer" id="coverContours"></div>
@@ -156,7 +158,7 @@
                   <div class="cover-title">Merry Christmas</div>
                   <div class="cover-sub" id="coverSub">TO // 指揮官</div>
                 </div>
-                <div class="cover-seal-btn">點擊展開</div>
+                <button class="cover-seal-btn" id="btnOpenCard" type="button">點擊展開</button>
               </div>
             </div>
 
@@ -184,10 +186,10 @@
                   </div>
                   <div class="art-error" id="artError">
                     <div class="art-error-code" id="artErrorCode">meee.com.tw/E0xfif9</div>
-                    <div class="art-error-msg">外部圖床直鏈暫時無法載入</div>
+                    <div class="art-error-msg" id="artErrorMsg">插畫暫時無法載入，請稍後重試。</div>
                     <div class="art-error-actions">
                       <button class="mini-btn" id="btnRetryImg" type="button">重試載入</button>
-                      <button class="mini-btn secondary" id="btnOpenManager" type="button">圖片管理 / 本機匯入</button>
+                      <button class="mini-btn secondary" id="btnOpenManager" type="button" hidden>圖片管理 / 本機匯入</button>
                     </div>
                   </div>
                 </div>
@@ -207,15 +209,19 @@
       <button class="dock-btn is-active" id="btnTop" type="button">▲ 上頁</button>
       <button class="dock-btn" id="btnBot" type="button">▼ 下頁</button>
       <button class="dock-btn" id="btnShuffle" type="button">換一張</button>
-      <button class="dock-btn" id="btnReplay" type="button">重播開卡</button>
-      <button class="dock-btn" id="btnImgSrc" type="button">圖片源<span class="dock-alert-dot"></span></button>
-      <button class="dock-btn" id="btnSound" type="button">音效開</button>
-      <button class="dock-btn" id="btnRename" type="button">重填名字</button>
+      <button class="dock-btn" id="btnShare" type="button">分享</button>
+      <button class="dock-btn" id="btnMore" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="moreMenu">更多</button>
+      <div class="more-menu" id="moreMenu" role="menu" aria-label="更多操作" hidden>
+        <button class="more-btn" id="btnReplay" type="button" role="menuitem">重播開卡</button>
+        <button class="more-btn" id="btnSound" type="button" role="menuitem" aria-pressed="true">音效：開</button>
+        <button class="more-btn" id="btnRename" type="button" role="menuitem">重填名字</button>
+        <button class="more-btn" id="btnImgSrc" type="button" role="menuitem" hidden>圖片源<span class="dock-alert-dot"></span></button>
+      </div>
     </nav>
   </section>
 
   <!-- Image Diagnostic & Local Upload Drawer -->
-  <div class="drawer-backdrop" id="imgDrawer" role="dialog" aria-modal="true" aria-label="圖片管理與本機匯入">
+  <div class="drawer-backdrop" id="imgDrawer" role="dialog" aria-modal="true" aria-label="圖片管理與本機匯入" aria-hidden="true">
     <div class="drawer-panel">
       <div class="drawer-head">
         <span class="drawer-title">圖片源診斷 / 本機匯入</span>
@@ -227,13 +233,15 @@
   </div>
 
   <!-- Lightbox Modal -->
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="放大檢視插畫">
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="放大檢視插畫" aria-hidden="true">
     <div class="lightbox-box">
-      <button class="lightbox-close" id="lightboxClose" type="button" aria-label="關閉">×</button>
+      <button class="lightbox-close" id="lightboxClose" type="button" aria-label="關閉放大檢視">×</button>
       <img id="lightboxImg" alt="放大插畫" referrerpolicy="no-referrer" decoding="async" />
     </div>
   </div>
 
-  <script src="script.js"></script>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js" defer></script>
 </body>
 </html>

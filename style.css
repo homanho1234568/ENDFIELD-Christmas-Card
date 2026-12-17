@@ -4,8 +4,14 @@
 :root {
   --sheet-ratio: 1.5;
   --sheet-w: min(92vw, 660px, calc(72vh * 1.5));
+  --sheet-w: min(92vw, 660px, calc(72dvh * 1.5));
   --sheet-h: calc(var(--sheet-w) * 2 / 3);
-  --spine-gap: 8px;
+  --spine-gap: 2px;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --glare-x: 50%;
+  --glare-y: 50%;
+  --glare-opacity: 0;
   /* 全站地形等高線統一透明度 30% */
   --contour-opacity: 0.3;
 
@@ -38,7 +44,7 @@
   --sig-bg-gray: #5A5D63;
 
   /* Typography */
-  --font-sans: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  --font-sans: 'PingFang TC', 'PingFang HK', 'Microsoft JhengHei', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-serif: 'Noto Serif TC', 'PingFang TC', 'Microsoft JhengHei', Georgia, serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   --font-script: 'Cormorant Garamond', 'Snell Roundhand', Georgia, serif;
@@ -69,6 +75,17 @@ body[data-stage="card"] {
 
 button, input, textarea {
   font-family: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--ef-yellow);
+  outline-offset: 3px;
 }
 
 /* ==========================================================================
@@ -123,8 +140,11 @@ body[data-stage="card"] .global-bg {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.24;
-  filter: url(#cottonNoise);
+  opacity: 0.18;
+  /* Pre-rasterised tiled noise: far cheaper than an SVG filter on every
+     large paper layer, especially while the 3D card is flipping. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.76' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.56 0 0 0 0 0.48 0 0 0 0 0.34 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
 }
 
 .contour-layer {
@@ -260,6 +280,17 @@ body[data-stage="card"] .global-bg {
   25% { transform: translateX(-6px); }
   55% { transform: translateX(6px); }
   80% { transform: translateX(-3px); }
+}
+
+.ef-error {
+  margin: 9px 2px 0;
+  color: #ffd7d7;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+#nameInput[aria-invalid="true"] {
+  color: #ffd7d7;
 }
 
 .ef-label {
@@ -492,6 +523,10 @@ body[data-stage="card"] .global-bg {
   pointer-events: none;
 }
 
+.env-flap {
+  will-change: transform;
+}
+
 .env-flap.is-open {
   transform: rotateX(178deg);
 }
@@ -635,8 +670,20 @@ body[data-stage="card"] .global-bg {
   height: calc(var(--sheet-h) * 2 + var(--spine-gap));
   margin: auto 0;
   flex-shrink: 0;
-  perspective: 2000px;
-  -webkit-perspective: 2000px;
+  perspective: 1500px;
+  -webkit-perspective: 1500px;
+}
+
+#cardPerspective::after {
+  content: '';
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: -34px;
+  height: 64px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55) 0%, transparent 68%);
+  pointer-events: none;
+  z-index: 0;
 }
 
 .shock-ring {
@@ -660,6 +707,7 @@ body[data-stage="card"] .global-bg {
 
 .shock-ring.is-firing {
   animation: shockBurst 0.85s var(--ease-out) forwards;
+  will-change: transform, opacity;
 }
 
 .shock-ring.ring-2.is-firing {
@@ -668,7 +716,7 @@ body[data-stage="card"] .global-bg {
 
 @keyframes shockBurst {
   0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0.92; }
-  100% { transform: translate(-50%, -50%) scale(6.4); opacity: 0; }
+  100% { transform: translate(-50%, -50%) scale(5); opacity: 0; }
 }
 
 #cardStack {
@@ -677,8 +725,9 @@ body[data-stage="card"] .global-bg {
   height: calc(var(--sheet-h) * 2 + var(--spine-gap));
   transform-style: preserve-3d;
   -webkit-transform-style: preserve-3d;
-  transform: translateY(calc((var(--sheet-h) + var(--spine-gap)) * -0.5));
+  transform: translateY(calc((var(--sheet-h) + var(--spine-gap)) * -0.5)) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
   transition: transform 0.95s var(--ease-out);
+  z-index: 1;
 }
 
 #cardStack.is-dipping {
@@ -688,12 +737,17 @@ body[data-stage="card"] .global-bg {
 
 #cardStack.is-opening,
 #cardStack.is-open {
-  transform: translateY(0);
+  transform: translateY(0) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+}
+
+#cardStack.is-opening {
+  will-change: transform;
 }
 
 #cardStack.is-open {
-  transform-style: flat;
-  -webkit-transform-style: flat;
+  /* Keep preserve-3d: switching to flat at the end forced a full repaint
+     (a visible hitch) and killed the fold depth. */
+  transition: transform 0.22s ease-out;
 }
 
 .sheet-bottom {
@@ -702,10 +756,18 @@ body[data-stage="card"] .global-bg {
   left: 0;
   width: var(--sheet-w);
   height: var(--sheet-h);
-  background: linear-gradient(155deg, var(--paper-ivory) 0%, var(--paper-ivory-2) 100%);
+  background: linear-gradient(155deg, var(--paper-ivory-2) 0%, #e0d2b6 100%);
   border: 1px solid rgba(139, 101, 32, 0.36);
-  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.56);
+  box-shadow:
+    0 2px 0 rgba(139, 101, 32, 0.32),
+    0 4px 0 rgba(0, 0, 0, 0.16),
+    0 18px 38px rgba(0, 0, 0, 0.5);
   z-index: 1;
+}
+
+#cardStack.is-opening .sheet-bottom,
+#cardStack.is-opening .lid-face {
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.42);
 }
 
 .sheet-inner-clip {
@@ -713,6 +775,7 @@ body[data-stage="card"] .global-bg {
   width: 100%;
   height: 100%;
   overflow: hidden;
+  contain: paint;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -748,21 +811,22 @@ body[data-stage="card"] .global-bg {
 }
 
 #cardStack.is-open .lid-hinge {
-  transform: rotateX(0deg);
-  transform-style: flat;
-  -webkit-transform-style: flat;
+  /* A slight resting fold angle reads as a real opened card, not two
+     flat rectangles stacked with a gap. */
+  transform: rotateX(-4deg);
   z-index: 2;
 }
 
 #cardStack.is-opening .lid-hinge {
   animation: lidOpenSpring 1.05s var(--ease-out) forwards;
+  will-change: transform;
 }
 
 @keyframes lidOpenSpring {
   0% { transform: rotateX(-180deg); }
-  68% { transform: rotateX(6deg); }
-  84% { transform: rotateX(-2deg); }
-  100% { transform: rotateX(0deg); }
+  68% { transform: rotateX(3deg); }
+  84% { transform: rotateX(-6.5deg); }
+  100% { transform: rotateX(-4deg); }
 }
 
 .lid-face {
@@ -774,7 +838,9 @@ body[data-stage="card"] .global-bg {
   -webkit-backface-visibility: hidden;
   background: linear-gradient(155deg, var(--paper-ivory) 0%, var(--paper-ivory-2) 100%);
   border: 1px solid rgba(139, 101, 32, 0.36);
-  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.56);
+  box-shadow:
+    0 2px 0 rgba(139, 101, 32, 0.28),
+    0 14px 30px rgba(0, 0, 0, 0.44);
 }
 
 .lid-front {
@@ -900,6 +966,8 @@ body[data-stage="card"] .global-bg {
 }
 
 .cover-seal-btn {
+  font-family: var(--font-mono);
+  cursor: pointer;
   position: relative;
   z-index: 4;
   display: inline-flex;
@@ -1069,7 +1137,8 @@ body[data-stage="card"] .global-bg {
   color: var(--ef-yellow);
   font-size: clamp(10px, 2vw, 11.5px);
   font-weight: 600;
-  padding: 4px 10px;
+  min-height: 40px;
+  padding: 7px 12px;
   border-radius: 3px;
   cursor: pointer;
 }
@@ -1189,6 +1258,71 @@ body[data-stage="card"] .global-bg {
   display: block;
 }
 
+/* Continuous spine/fold bridging top and bottom pages */
+.card-spine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--sheet-h) + var(--spine-gap) / 2 - 8px);
+  height: 16px;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(92, 70, 36, 0.16) 34%,
+    rgba(64, 47, 22, 0.42) 50%,
+    rgba(255, 252, 240, 0.4) 55%,
+    rgba(92, 70, 36, 0.12) 72%,
+    transparent 100%
+  );
+}
+
+#cardStack.is-opening .card-spine,
+#cardStack.is-open .card-spine {
+  opacity: 1;
+}
+
+.lid-back .sheet-inner-clip::after,
+.sheet-bottom .sheet-inner-clip::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 26px;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.lid-back .sheet-inner-clip::after {
+  bottom: 0;
+  background: linear-gradient(180deg, transparent, rgba(92, 70, 36, 0.2));
+}
+
+.sheet-bottom .sheet-inner-clip::before {
+  top: 0;
+  background: linear-gradient(0deg, transparent, rgba(92, 70, 36, 0.22));
+}
+
+/* Pointer-tracked glare sells the 3D tilt on desktop */
+.sheet-bottom::after,
+.lid-back::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  opacity: var(--glare-opacity);
+  transition: opacity 0.3s ease;
+  background: radial-gradient(
+    circle at var(--glare-x) var(--glare-y),
+    rgba(255, 255, 255, 0.2) 0%,
+    transparent 46%
+  );
+}
+
 /* ==========================================================================
    7. FLOATING BOTTOM DOCK
    ========================================================================== */
@@ -1203,13 +1337,10 @@ body[data-stage="card"] .global-bg {
   gap: 4px;
   padding: 5px;
   border-radius: 999px;
-  background: rgba(15, 17, 20, 0.88);
+  background: rgba(15, 17, 20, 0.94);
   border: 1px solid rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.56);
   max-width: calc(100vw - 14px);
-  overflow-x: auto;
 }
 
 .bottom-dock.is-visible {
@@ -1221,9 +1352,11 @@ body[data-stage="card"] .global-bg {
   border: 1px solid transparent;
   background: rgba(255, 255, 255, 0.07);
   color: var(--ef-light);
-  font-size: clamp(10.5px, 2.5vw, 12px);
+  font-size: clamp(11px, 2.6vw, 12.5px);
   font-weight: 500;
-  padding: 6px 10px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 11px;
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
@@ -1251,8 +1384,66 @@ body[data-stage="card"] .global-bg {
   background: #ff5b5b;
 }
 
-.dock-btn.has-warn .dock-alert-dot {
+.dock-btn.has-warn .dock-alert-dot,
+.more-btn.has-warn .dock-alert-dot {
   display: block;
+}
+
+.more-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 9px);
+  width: 168px;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(15, 17, 20, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.58);
+}
+
+.more-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ef-light);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.more-btn:hover,
+.more-btn:focus-visible {
+  background: rgba(255, 230, 0, 0.13);
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(76px, calc(env(safe-area-inset-bottom) + 68px));
+  z-index: 120;
+  max-width: min(92vw, 420px);
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(15, 17, 20, 0.95);
+  border: 1px solid rgba(255, 230, 0, 0.55);
+  color: var(--ef-light);
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 8px);
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
 }
 
 /* ==========================================================================
@@ -1266,9 +1457,7 @@ body[data-stage="card"] .global-bg {
   pointer-events: none;
   align-items: flex-end;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.72);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.78);
 }
 
 .drawer-backdrop.is-open {
@@ -1335,8 +1524,9 @@ body[data-stage="card"] .global-bg {
   background: #16181d;
   border: 1px solid rgba(255, 255, 255, 0.2);
   color: #fff;
-  font-size: 11.5px;
-  padding: 5px 8px;
+  min-height: 40px;
+  font-size: 12.5px;
+  padding: 7px 9px;
   border-radius: 3px;
 }
 
@@ -1349,9 +1539,7 @@ body[data-stage="card"] .global-bg {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(10, 11, 13, 0.92);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(10, 11, 13, 0.95);
 }
 
 .lightbox.is-open {
@@ -1377,10 +1565,10 @@ body[data-stage="card"] .global-bg {
 
 .lightbox-close {
   position: absolute;
-  top: -14px;
-  right: -14px;
-  width: 30px;
-  height: 30px;
+  top: -18px;
+  right: -18px;
+  width: 44px;
+  height: 44px;
   border: none;
   border-radius: 50%;
   background: var(--ef-yellow);

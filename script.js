@@ -1,6 +1,17 @@
 (function () {
   'use strict';
 
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DEBUG = (() => {
+    try { return new URLSearchParams(window.location.search).get('debug') === '1'; }
+    catch (_) { return false; }
+  })();
+  // Keep the stage sequence intact for reduced-motion users, just without
+  // making them wait through animations they asked the OS to minimise.
+  function motionDelay(ms) {
+    return prefersReducedMotion ? Math.min(ms, 30) : ms;
+  }
+
   /* ======================================================================
      1. HARDCODED 5 CARDS & ENDFIELD BLESSINGS
      ====================================================================== */
@@ -56,6 +67,12 @@
     const encPng = encodeURIComponent(`https://i.meee.com.tw/${id}.png`);
     const encJpg = encodeURIComponent(`https://i.meee.com.tw/${id}.jpg`);
     return [
+      // Resized WebP first: the originals can be multi-MB PNGs whose decode
+      // alone causes a visible hitch when the card flips open.
+      [
+        `https://wsrv.nl/?url=${encPng}&w=1320&q=82&output=webp`,
+        `https://wsrv.nl/?url=${encJpg}&w=1320&q=82&output=webp`
+      ],
       [
         `https://i.meee.com.tw/${id}.png`,
         `https://i.meee.com.tw/${id}.jpg`,
@@ -66,10 +83,6 @@
         `https://meee.com.tw/${id}.png`,
         `https://meee.com.tw/${id}.jpg`,
         `https://meee.com.tw/${id}.webp`
-      ],
-      [
-        `https://wsrv.nl/?url=${encPng}&output=png`,
-        `https://wsrv.nl/?url=${encJpg}&output=jpg`
       ]
     ];
   }
@@ -140,19 +153,34 @@
      3. PARALLEL WAVE IMAGE PROBER
      ====================================================================== */
   const slotStates = CARDS.map((c) => ({
-    status: 'probing',
+    status: 'idle', // idle | probing | local | remote | failed
     url: '',
-    id: c.id
+    id: c.id,
+    promise: null
   }));
 
+  const IMG_CACHE_PREFIX = 'ef_xmas_img_v2_'; // v2: prefer optimised WebP URLs
+  function getCachedImgUrl(id) {
+    try { return window.localStorage.getItem(IMG_CACHE_PREFIX + id) || ''; }
+    catch (_) { return ''; }
+  }
+  function setCachedImgUrl(id, url) {
+    try { window.localStorage.setItem(IMG_CACHE_PREFIX + id, url); } catch (_) {}
+  }
+  function clearCachedImgUrl(id) {
+    try { window.localStorage.removeItem(IMG_CACHE_PREFIX + id); } catch (_) {}
+  }
+
   function probeSingle(url, timeoutMs = 5500) {
-    return new Promise((resolve, reject) => {
-      let done = false;
-      const img = new Image();
+    let img = null;
+    let timer = null;
+    let done = false;
+    const promise = new Promise((resolve, reject) => {
+      img = new Image();
       img.referrerPolicy = 'no-referrer';
       img.decoding = 'async';
-      const timer = setTimeout(() => {
-        if (!done) { done = true; img.src = ''; reject(new Error('timeout')); }
+      timer = setTimeout(() => {
+        if (!done) { done = true; img.removeAttribute('src'); reject(new Error('timeout')); }
       }, timeoutMs);
       img.onload = () => {
         if (!done) {
@@ -167,15 +195,31 @@
       };
       img.src = url;
     });
+    promise.cancel = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      if (img) {
+        img.onload = null;
+        img.onerror = null;
+        img.removeAttribute('src');
+      }
+    };
+    return promise;
   }
 
   function raceWave(urls) {
     return new Promise((resolve, reject) => {
       let fails = 0;
       let resolved = false;
-      urls.forEach((u) => {
-        probeSingle(u, 5500).then((okUrl) => {
-          if (!resolved) { resolved = true; resolve(okUrl); }
+      const probes = urls.map((u) => probeSingle(u, 5500));
+      probes.forEach((probe, i) => {
+        probe.then((okUrl) => {
+          if (resolved) return;
+          resolved = true;
+          // Stop the losing extension guesses from competing for bandwidth.
+          probes.forEach((other, j) => { if (j !== i) other.cancel(); });
+          resolve(okUrl);
         }).catch(() => {
           fails++;
           if (fails === urls.length && !resolved) reject(new Error('wave failed'));
@@ -184,7 +228,19 @@
     });
   }
 
-  async function resolveSlot(idx, skipLocal = false) {
+  function resolveSlot(idx, skipLocal = false, force = false) {
+    const st = slotStates[idx];
+    if (st.promise) return st.promise;
+    if (!force && (st.status === 'local' || st.status === 'remote')) {
+      return Promise.resolve(st.url);
+    }
+    st.promise = resolveSlotInternal(idx, skipLocal).finally(() => {
+      st.promise = null;
+    });
+    return st.promise;
+  }
+
+  async function resolveSlotInternal(idx, skipLocal = false) {
     slotStates[idx].status = 'probing';
     slotStates[idx].url = '';
     updateImgUIIfCurrent(idx);
@@ -198,7 +254,22 @@
         updateImgUIIfCurrent(idx);
         updateDockWarn();
         renderDrawerSlots();
-        return;
+        return saved;
+      }
+      // A URL that worked last visit is tried before guessing extensions again.
+      const cached = getCachedImgUrl(CARDS[idx].id);
+      if (cached) {
+        try {
+          const ok = await probeSingle(cached, 5500);
+          slotStates[idx].status = 'remote';
+          slotStates[idx].url = ok;
+          updateImgUIIfCurrent(idx);
+          updateDockWarn();
+          renderDrawerSlots();
+          return ok;
+        } catch (_) {
+          clearCachedImgUrl(CARDS[idx].id);
+        }
       }
     }
 
@@ -208,10 +279,11 @@
         const ok = await raceWave(waves[w]);
         slotStates[idx].status = 'remote';
         slotStates[idx].url = ok;
+        setCachedImgUrl(CARDS[idx].id, ok);
         updateImgUIIfCurrent(idx);
         updateDockWarn();
         renderDrawerSlots();
-        return;
+        return ok;
       } catch (_) {}
     }
 
@@ -220,10 +292,38 @@
     updateImgUIIfCurrent(idx);
     updateDockWarn();
     renderDrawerSlots();
+    return '';
   }
 
-  function probeAllSlots() {
-    CARDS.forEach((_, idx) => resolveSlot(idx, false));
+  // Only the card on screen loads up front. The rest preload one at a time,
+  // in idle time, after the card is open — never 20 requests at once.
+  let preloadStarted = false;
+  function schedulePreloadRemaining() {
+    if (preloadStarted) return;
+    preloadStarted = true;
+    const run = async () => {
+      const order = CARDS.map((_, i) => i)
+        .filter((i) => i !== currentCardIdx);
+      for (const idx of order) {
+        // Sequential on purpose: shuffle stays instant without a request storm.
+        await resolveSlot(idx, false);
+      }
+    };
+    setTimeout(() => {
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(() => { run(); }, { timeout: 3000 });
+      } else {
+        run();
+      }
+    }, 1500);
+  }
+
+  async function probeAllSlots() {
+    preloadStarted = true;
+    const order = [currentCardIdx, ...CARDS.map((_, i) => i).filter((i) => i !== currentCardIdx)];
+    for (const idx of order) {
+      await resolveSlot(idx, false, true);
+    }
   }
 
   /* ======================================================================
@@ -336,7 +436,7 @@
   let burstParticles = [];
 
   function resizeCanvases() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const w = window.innerWidth;
     const h = window.innerHeight;
     ambCanvas.width = w * dpr;
@@ -349,9 +449,12 @@
 
   function initSnow() {
     flakes = [];
+    if (prefersReducedMotion) return;
     const w = window.innerWidth;
     const h = window.innerHeight;
-    for (let i = 0; i < 42; i++) {
+    // Scale with screen area instead of always running the desktop count.
+    const count = Math.max(16, Math.min(42, Math.round((w * h) / 30000)));
+    for (let i = 0; i < count; i++) {
       flakes.push({
         x: Math.random() * w,
         y: Math.random() * h,
@@ -364,6 +467,7 @@
   }
 
   function spawnBurst() {
+    if (prefersReducedMotion) return;
     const cx = window.innerWidth / 2;
     const cy = window.innerHeight / 2;
     const colors = ['#FFE600', '#F2DB90', '#F6CBD7', '#FFFFFF', '#C8A048'];
@@ -383,11 +487,22 @@
     }
   }
 
-  function tickParticles() {
+  let particleRafId = null;
+  let lastParticleFrame = 0;
+  let burstWasDrawn = false;
+  let pauseSnow = false;
+
+  function tickParticles(now = 0) {
+    particleRafId = requestAnimationFrame(tickParticles);
+    const hasBurst = burstParticles.length > 0;
+    // Ambient snow does not need 60fps; burst particles still get every frame.
+    if (!hasBurst && now - lastParticleFrame < 33) return;
+    lastParticleFrame = now;
+
     const w = window.innerWidth;
     const h = window.innerHeight;
     ambCtx.clearRect(0, 0, w, h);
-    flakes.forEach((f) => {
+    if (!pauseSnow) flakes.forEach((f) => {
       f.x += f.vx;
       f.y += f.vy;
       if (f.y > h + 6) { f.y = -6; f.x = Math.random() * w; }
@@ -401,7 +516,11 @@
     });
     ambCtx.globalAlpha = 1;
 
-    burstCtx.clearRect(0, 0, w, h);
+    // Only clear/redraw the full-screen burst canvas while it has content.
+    if (hasBurst || burstWasDrawn) {
+      burstCtx.clearRect(0, 0, w, h);
+      burstWasDrawn = hasBurst;
+    }
     for (let i = burstParticles.length - 1; i >= 0; i--) {
       const p = burstParticles[i];
       p.x += p.vx;
@@ -421,13 +540,30 @@
       burstCtx.restore();
     }
     burstCtx.globalAlpha = 1;
-    requestAnimationFrame(tickParticles);
   }
+
+  function startParticles() {
+    if (prefersReducedMotion || particleRafId !== null) return;
+    lastParticleFrame = 0;
+    particleRafId = requestAnimationFrame(tickParticles);
+  }
+
+  function stopParticles() {
+    if (particleRafId !== null) cancelAnimationFrame(particleRafId);
+    particleRafId = null;
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopParticles();
+    else startParticles();
+  });
 
   /* ======================================================================
      7. STATE, URL SYNC & SCRAMBLE DECODE
      ====================================================================== */
   let recipientName = '指揮官';
+  let hasRecipientName = false;
+  let hasExplicitCard = false;
   let currentCardIdx = Math.floor(Math.random() * CARDS.length);
   let isCardOpen = false;
   let isAnimating = false;
@@ -439,6 +575,7 @@
   const nameForm = document.getElementById('nameForm');
   const nameWrap = document.getElementById('nameWrap');
   const nameInput = document.getElementById('nameInput');
+  const nameError = document.getElementById('nameError');
   const envToName = document.getElementById('envToName');
   const coverSub = document.getElementById('coverSub');
   const botRecipient = document.getElementById('botRecipient');
@@ -467,6 +604,7 @@
   const artLoadingText = document.getElementById('artLoadingText');
   const artError = document.getElementById('artError');
   const artErrorCode = document.getElementById('artErrorCode');
+  const artErrorMsg = document.getElementById('artErrorMsg');
   const btnImgSrc = document.getElementById('btnImgSrc');
 
   const btnTop = document.getElementById('btnTop');
@@ -475,6 +613,11 @@
   const btnReplay = document.getElementById('btnReplay');
   const btnSound = document.getElementById('btnSound');
   const btnRename = document.getElementById('btnRename');
+  const btnShare = document.getElementById('btnShare');
+  const btnMore = document.getElementById('btnMore');
+  const moreMenu = document.getElementById('moreMenu');
+  const btnOpenCard = document.getElementById('btnOpenCard');
+  const toast = document.getElementById('toast');
 
   const imgDrawer = document.getElementById('imgDrawer');
   const slotList = document.getElementById('slotList');
@@ -494,16 +637,74 @@
     return '';
   }
 
-  function writeUrlName(name) {
-    const enc = encodeURIComponent(name);
+  function readUrlCard() {
     try {
-      const url = new URL(window.location.href);
-      url.searchParams.set('name', name);
-      window.history.pushState({ name }, '', url.toString());
-    } catch (_) {
+      const raw = new URLSearchParams(window.location.search).get('card');
+      const n = Number(raw);
+      if (Number.isInteger(n) && n >= 1 && n <= CARDS.length) return n - 1;
+    } catch (_) {}
+    return -1;
+  }
+
+  // Same name -> same card, so a shared link does not change on reload.
+  function cardIndexForName(name) {
+    let hash = 0;
+    for (let i = 0; i < name.length; i++) {
+      hash = ((hash << 5) - hash + name.charCodeAt(i)) | 0;
+    }
+    return Math.abs(hash) % CARDS.length;
+  }
+
+  function buildShareUrl() {
+    const url = new URL(window.location.href);
+    url.hash = '';
+    url.searchParams.delete('debug');
+    if (hasRecipientName) url.searchParams.set('name', recipientName);
+    else url.searchParams.delete('name');
+    url.searchParams.set('card', String(currentCardIdx + 1));
+    return url.toString();
+  }
+
+  function writeUrlState() {
+    try {
+      const url = new URL(buildShareUrl());
+      if (DEBUG) url.searchParams.set('debug', '1');
+      // replaceState: updating name/card should not trap the back button.
+      window.history.replaceState({ name: recipientName, card: currentCardIdx + 1 }, '', url.toString());
+    } catch (_) {}
+  }
+
+  let toastTimer = null;
+  function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2800);
+  }
+
+  async function shareCard() {
+    writeUrlState();
+    const url = buildShareUrl();
+    const shareData = {
+      title: '領取你的聖誕卡 // ENDFIELD · 2026',
+      text: hasRecipientName
+        ? `${recipientName}，來自塔衛二的冬日訊號已送達，拆開你的聖誕卡吧。`
+        : '來自塔衛二的冬日訊號已送達，拆開你的聖誕卡吧。',
+      url
+    };
+    if (navigator.share) {
       try {
-        window.location.hash = `name=${enc}`;
-      } catch (__) {}
+        await navigator.share(shareData);
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast('專屬連結已複製，可以傳給朋友了。');
+    } catch (_) {
+      showToast('複製失敗，請直接複製瀏覽器網址列的連結。');
     }
   }
 
@@ -514,6 +715,7 @@
     cardStage.classList.toggle('is-active', stage === 'card');
     if (stage !== 'card') {
       bottomDock.classList.remove('is-visible');
+      closeMoreMenu();
     }
   }
 
@@ -524,6 +726,10 @@
   }
 
   function scrambleTo(el, finalText, duration = 420) {
+    if (prefersReducedMotion) {
+      el.textContent = finalText;
+      return;
+    }
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#*';
     const start = performance.now();
     function step(now) {
@@ -548,6 +754,8 @@
   function renderCardContent(animateReveal) {
     const card = CARDS[currentCardIdx];
     cardCode.textContent = card.code;
+    cardArtImg.alt = `終末地聖誕插畫 ${card.code}`;
+    lightboxImg.alt = `放大檢視終末地聖誕插畫 ${card.code}`;
     botBlessing.innerHTML = '';
     card.lines.forEach((line, i) => {
       const p = document.createElement('p');
@@ -557,7 +765,7 @@
       if (animateReveal) {
         setTimeout(() => {
           p.classList.add('is-shown');
-        }, 260 + i * 200);
+        }, motionDelay(260 + i * 200));
       } else {
         p.classList.add('is-shown');
       }
@@ -570,20 +778,28 @@
     if (idx !== currentCardIdx) return;
     const st = slotStates[idx];
     const card = CARDS[idx];
-    if (st.status === 'probing') {
+    if (st.status === 'probing' || st.status === 'idle') {
       cardArtImg.classList.add('is-hidden');
       artError.classList.remove('is-visible');
       artLoading.classList.remove('is-hidden');
-      artLoadingText.textContent = `SIGNAL DECODING // ${card.id}`;
+      artLoadingText.textContent = DEBUG ? `SIGNAL DECODING // ${card.id}` : 'SIGNAL DECODING // WINTER ARCHIVE';
     } else if (st.status === 'local' || st.status === 'remote') {
       artLoading.classList.add('is-hidden');
       artError.classList.remove('is-visible');
       if (cardArtImg.src !== st.url) cardArtImg.src = st.url;
+      if (cardArtImg.dataset.decodedSrc !== st.url) {
+        cardArtImg.dataset.decodedSrc = st.url;
+        if (cardArtImg.decode) cardArtImg.decode().catch(() => {});
+      }
       cardArtImg.classList.remove('is-hidden');
     } else {
       cardArtImg.classList.add('is-hidden');
       artLoading.classList.add('is-hidden');
-      artErrorCode.textContent = `meee.com.tw/${card.id}`;
+      // Recipients get a plain message; backend details stay in debug mode.
+      artErrorCode.textContent = DEBUG ? `meee.com.tw/${card.id}` : 'SIGNAL LOST // WINTER ARCHIVE';
+      artErrorMsg.textContent = DEBUG
+        ? '外部圖床直鏈暫時無法載入，可在圖片管理中匯入本機圖片。'
+        : '插畫暫時無法載入，請稍後重試。';
       artError.classList.add('is-visible');
     }
   }
@@ -603,18 +819,31 @@
       nameWrap.classList.remove('is-shake');
       void nameWrap.offsetWidth;
       nameWrap.classList.add('is-shake');
+      nameError.textContent = '請先輸入你的名字，聖誕卡才知道要送給誰。';
+      nameError.hidden = false;
+      nameInput.setAttribute('aria-invalid', 'true');
       nameInput.focus();
       return;
     }
+    nameError.hidden = true;
+    nameInput.setAttribute('aria-invalid', 'false');
     recipientName = val.slice(0, 24);
+    hasRecipientName = true;
+    if (!hasExplicitCard) currentCardIdx = cardIndexForName(recipientName);
     updateRecipientLabels();
-    writeUrlName(recipientName);
+    writeUrlState();
+    // Load only this recipient's card while they are looking at the envelope.
+    resolveSlot(currentCardIdx, false);
     playConfirmSound();
     resetEnvelope();
     setStage('envelope');
   }
 
   nameForm.addEventListener('submit', handleSubmitName);
+  nameInput.addEventListener('input', () => {
+    nameError.hidden = true;
+    nameInput.setAttribute('aria-invalid', 'false');
+  });
   nameInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.isComposing) {
       handleSubmitName(e);
@@ -638,27 +867,33 @@
       waxSeal.classList.remove('is-pressed');
       waxSeal.classList.add('is-popped');
       envFlap.classList.add('is-open');
-    }, 120);
+    }, motionDelay(120));
     setTimeout(() => {
       envFlap.classList.add('is-behind');
       envCardSlip.classList.add('is-gliding');
-    }, 480);
+    }, motionDelay(480));
     setTimeout(() => {
       envelopeWrap.classList.add('is-leaving');
-    }, 980);
+    }, motionDelay(980));
     setTimeout(() => {
       resetCardClosed();
       renderCardContent(false);
       setStage('card');
-    }, 1380);
+    }, motionDelay(1380));
   }
 
+  // Mouse/touch can tap anywhere on the envelope; keyboard users get the
+  // real wax-seal button (no nested interactive elements).
   envelope.addEventListener('click', openEnvelope);
-  envelope.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEnvelope(); }
-  });
+
+  function resetTilt() {
+    cardStack.style.setProperty('--tilt-x', '0deg');
+    cardStack.style.setProperty('--tilt-y', '0deg');
+    cardStack.style.setProperty('--glare-opacity', '0');
+  }
 
   function resetCardClosed() {
+    resetTilt();
     isCardOpen = false;
     isAnimating = false;
     cardStack.classList.remove('is-dipping', 'is-opening', 'is-open');
@@ -670,12 +905,14 @@
     topSheen.classList.remove('is-sweeping');
     botSheen.classList.remove('is-sweeping');
     bottomDock.classList.remove('is-visible');
+    closeMoreMenu();
     cardScroll.scrollTop = 0;
   }
 
   function openCard3D() {
     if (isCardOpen || isAnimating) return;
     isAnimating = true;
+    pauseSnow = true;
     playOpenChord();
 
     cardStack.classList.add('is-dipping');
@@ -689,27 +926,56 @@
       // Hard midpoint swap guarantees ZERO mirrored cover bleed
       setTimeout(() => {
         lidHinge.classList.add('is-past-mid');
-      }, 420);
+      }, motionDelay(420));
 
       setTimeout(() => {
         cardStack.classList.remove('is-opening');
         cardStack.classList.add('is-open');
         isCardOpen = true;
         isAnimating = false;
+        pauseSnow = false;
         topSheen.classList.add('is-sweeping');
         botSheen.classList.add('is-sweeping');
         bottomDock.classList.add('is-visible');
         scrambleTo(botRecipient, `TO // ${recipientName}`, 520);
         renderCardContent(true);
         updateScrollNavActive();
-      }, 1060);
-    }, 140);
+        schedulePreloadRemaining();
+      }, motionDelay(1060));
+    }, motionDelay(140));
   }
 
   cardCover.addEventListener('click', openCard3D);
-  cardCover.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCard3D(); }
+  btnOpenCard.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openCard3D();
   });
+
+  /* Desktop 3D tilt: the opened card leans toward the pointer with a
+     moving glare. rAF-throttled, transform/opacity only. */
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (finePointer && !prefersReducedMotion) {
+    let tiltRaf = null;
+    let lastPointer = null;
+    cardStage.addEventListener('pointermove', (e) => {
+      if (!isCardOpen || (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen')) return;
+      lastPointer = { x: e.clientX, y: e.clientY };
+      if (tiltRaf !== null) return;
+      tiltRaf = requestAnimationFrame(() => {
+        tiltRaf = null;
+        if (!lastPointer || !isCardOpen) return;
+        const rect = cardStack.getBoundingClientRect();
+        const rx = Math.max(-0.5, Math.min(0.5, (lastPointer.x - rect.left) / rect.width - 0.5));
+        const ry = Math.max(-0.5, Math.min(0.5, (lastPointer.y - rect.top) / rect.height - 0.5));
+        cardStack.style.setProperty('--tilt-y', `${(rx * 7).toFixed(2)}deg`);
+        cardStack.style.setProperty('--tilt-x', `${(-ry * 5).toFixed(2)}deg`);
+        cardStack.style.setProperty('--glare-x', `${((rx + 0.5) * 100).toFixed(1)}%`);
+        cardStack.style.setProperty('--glare-y', `${((ry + 0.5) * 100).toFixed(1)}%`);
+        cardStack.style.setProperty('--glare-opacity', '1');
+      });
+    }, { passive: true });
+    cardStage.addEventListener('pointerleave', resetTilt);
+  }
 
   /* ======================================================================
      9. DOCK ACTIONS, IMAGE DRAWER & LIGHTBOX
@@ -721,8 +987,9 @@
   }
 
   cardScroll.addEventListener('scroll', updateScrollNavActive, { passive: true });
-  btnTop.addEventListener('click', () => cardScroll.scrollTo({ top: 0, behavior: 'smooth' }));
-  btnBot.addEventListener('click', () => cardScroll.scrollTo({ top: cardScroll.scrollHeight, behavior: 'smooth' }));
+  const scrollBehavior = prefersReducedMotion ? 'auto' : 'smooth';
+  btnTop.addEventListener('click', () => cardScroll.scrollTo({ top: 0, behavior: scrollBehavior }));
+  btnBot.addEventListener('click', () => cardScroll.scrollTo({ top: cardScroll.scrollHeight, behavior: scrollBehavior }));
 
   btnShuffle.addEventListener('click', () => {
     let next = currentCardIdx;
@@ -732,6 +999,10 @@
       }
     }
     currentCardIdx = next;
+    hasExplicitCard = true;
+    writeUrlState();
+    resolveSlot(currentCardIdx, false);
+    schedulePreloadRemaining();
     playConfirmSound();
     renderCardContent(true);
     topSheen.classList.remove('is-sweeping');
@@ -739,33 +1010,74 @@
     topSheen.classList.add('is-sweeping');
   });
 
+  btnShare.addEventListener('click', shareCard);
+
+  function closeMoreMenu() {
+    moreMenu.hidden = true;
+    btnMore.setAttribute('aria-expanded', 'false');
+  }
+  function toggleMoreMenu() {
+    const willOpen = moreMenu.hidden;
+    moreMenu.hidden = !willOpen;
+    btnMore.setAttribute('aria-expanded', String(willOpen));
+    if (willOpen) {
+      const first = moreMenu.querySelector('button:not([hidden])');
+      if (first) first.focus();
+    }
+  }
+  btnMore.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleMoreMenu();
+  });
+  document.addEventListener('click', (e) => {
+    if (!moreMenu.hidden && !bottomDock.contains(e.target)) closeMoreMenu();
+  });
+
   btnReplay.addEventListener('click', () => {
+    closeMoreMenu();
     resetCardClosed();
-    setTimeout(() => openCard3D(), 80);
+    setTimeout(() => openCard3D(), motionDelay(80));
   });
 
   btnSound.addEventListener('click', () => {
     soundOn = !soundOn;
-    btnSound.textContent = soundOn ? '音效開' : '音效關';
+    btnSound.textContent = soundOn ? '音效：開' : '音效：關';
+    btnSound.setAttribute('aria-pressed', String(soundOn));
+    if (soundOn) playConfirmSound();
   });
 
   btnRename.addEventListener('click', () => {
+    closeMoreMenu();
     setStage('input');
-    nameInput.value = recipientName;
-    setTimeout(() => nameInput.focus(), 80);
+    nameInput.value = hasRecipientName ? recipientName : '';
+    setTimeout(() => nameInput.focus(), motionDelay(80));
   });
 
   function renderDrawerSlots() {
+    // Status updates happen in the background; don't rebuild (or wipe a
+    // half-typed URL) while the drawer is closed.
+    if (!imgDrawer.classList.contains('is-open')) return;
+
+    const typedUrls = {};
+    slotList.querySelectorAll('.slot-url-input').forEach((inp) => {
+      typedUrls[inp.dataset.slot] = inp.value;
+    });
+    const active = document.activeElement;
+    const activeKey = active && slotList.contains(active)
+      ? `${active.dataset.action || ''}:${active.dataset.slot || ''}`
+      : '';
+
     slotList.innerHTML = '';
     CARDS.forEach((c, idx) => {
       const st = slotStates[idx];
       const card = document.createElement('div');
       card.className = 'slot-card';
-      const statusCls = st.status === 'failed' ? 'err' : (st.status === 'probing' ? 'wait' : 'ok');
+      const statusCls = st.status === 'failed' ? 'err' : (st.status === 'probing' || st.status === 'idle' ? 'wait' : 'ok');
       const statusLabel =
         st.status === 'local' ? '本機覆蓋' :
         st.status === 'remote' ? '連線正常' :
-        st.status === 'probing' ? '探測中…' : '載入失敗';
+        st.status === 'probing' ? '探測中…' :
+        st.status === 'idle' ? '未載入' : '載入失敗';
 
       card.innerHTML = `
         <div class="slot-top">
@@ -773,7 +1085,7 @@
           <span class="slot-status ${statusCls}">${statusLabel}</span>
         </div>
         <div class="slot-controls">
-          <input class="slot-url-input" type="url" placeholder="貼上圖片直鏈 URL…" data-slot="${idx}" />
+          <input class="slot-url-input" type="url" inputmode="url" placeholder="貼上 https 圖片直鏈…" data-slot="${idx}" aria-label="${c.code} 圖片直鏈" />
           <button class="mini-btn" type="button" data-action="apply-url" data-slot="${idx}">套用</button>
           <label class="mini-btn secondary" style="cursor:pointer;">
             匯入本機圖片
@@ -783,90 +1095,245 @@
         </div>
       `;
       slotList.appendChild(card);
+      const urlInput = card.querySelector('.slot-url-input');
+      if (typedUrls[idx]) urlInput.value = typedUrls[idx];
     });
+
+    if (activeKey) {
+      const [action, slot] = activeKey.split(':');
+      const restore = action
+        ? slotList.querySelector(`[data-action="${action}"][data-slot="${slot}"]`)
+        : slotList.querySelector(`.slot-url-input[data-slot="${slot}"]`);
+      if (restore && restore.type !== 'file') restore.focus();
+    }
 
     slotList.querySelectorAll('[data-action="apply-url"]').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const idx = Number(btn.dataset.slot);
         const inp = slotList.querySelector(`.slot-url-input[data-slot="${idx}"]`);
-        const url = inp ? inp.value.trim() : '';
-        if (!url) return;
+        const raw = inp ? inp.value.trim() : '';
+        if (!raw) return;
+        let url;
+        try {
+          url = new URL(raw);
+          if (url.protocol !== 'https:') throw new Error('protocol');
+        } catch (_) {
+          showToast('請貼上有效的 https 圖片直鏈。');
+          if (inp) inp.focus();
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = '驗證中…';
+        try {
+          await probeSingle(url.toString(), 8000);
+        } catch (_) {
+          btn.disabled = false;
+          btn.textContent = '套用';
+          showToast('這條連結載入不到圖片，未有套用。');
+          return;
+        }
         slotStates[idx].status = 'remote';
-        slotStates[idx].url = url;
-        await idbSet(idx, url);
+        slotStates[idx].url = url.toString();
+        setCachedImgUrl(CARDS[idx].id, url.toString());
+        await idbSet(idx, url.toString());
         updateImgUIIfCurrent(idx);
         updateDockWarn();
         renderDrawerSlots();
+        showToast('圖片來源已更新。');
       });
     });
 
     slotList.querySelectorAll('[data-action="upload-file"]').forEach((inp) => {
-      inp.addEventListener('change', (e) => {
+      inp.addEventListener('change', async (e) => {
         const file = e.target.files && e.target.files[0];
+        e.target.value = '';
         if (!file) return;
         const idx = Number(inp.dataset.slot);
-        const reader = new FileReader();
-        reader.onload = async () => {
-          const dataUrl = String(reader.result || '');
+        try {
+          const dataUrl = await processImageFile(file);
           slotStates[idx].status = 'local';
           slotStates[idx].url = dataUrl;
           await idbSet(idx, dataUrl);
           updateImgUIIfCurrent(idx);
           updateDockWarn();
           renderDrawerSlots();
-        };
-        reader.readAsDataURL(file);
+          showToast('本機圖片已匯入並壓縮保存。');
+        } catch (err) {
+          showToast(err && err.message ? err.message : '圖片匯入失敗，請換一張再試。');
+        }
       });
     });
 
     slotList.querySelectorAll('[data-action="retry-slot"]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        resolveSlot(Number(btn.dataset.slot), true);
+        const idx = Number(btn.dataset.slot);
+        clearCachedImgUrl(CARDS[idx].id);
+        resolveSlot(idx, true, true);
       });
     });
   }
 
+  // Downscale + re-encode before IndexedDB so a 12MB phone photo does not
+  // make every future visit slow.
+  async function processImageFile(file) {
+    if (!file.type || !file.type.startsWith('image/')) {
+      throw new Error('請選擇圖片檔案。');
+    }
+    if (file.size > 20 * 1024 * 1024) {
+      throw new Error('圖片太大，請選擇 20MB 以下的圖片。');
+    }
+    try {
+      const bitmap = await createImageBitmap(file);
+      const maxSide = 1600;
+      const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      if (bitmap.close) bitmap.close();
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', 0.86));
+      if (!blob) throw new Error('encode');
+      return await blobToDataUrl(blob);
+    } catch (_) {
+      if (file.size > 4 * 1024 * 1024) {
+        throw new Error('這張圖片無法壓縮，請先縮小至 4MB 以下再匯入。');
+      }
+      return blobToDataUrl(file);
+    }
+  }
+
+  function blobToDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('圖片讀取失敗，請再試一次。'));
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  /* Accessible modal handling: Esc, focus trap, focus return. */
+  let modalReturnFocus = null;
+  function openModal(el, focusEl) {
+    modalReturnFocus = document.activeElement;
+    el.classList.add('is-open');
+    el.setAttribute('aria-hidden', 'false');
+    if (focusEl) setTimeout(() => focusEl.focus(), 30);
+  }
+  function closeModal(el) {
+    el.classList.remove('is-open');
+    el.setAttribute('aria-hidden', 'true');
+    if (modalReturnFocus && document.contains(modalReturnFocus)) {
+      modalReturnFocus.focus();
+    }
+    modalReturnFocus = null;
+  }
+  function trapModalTab(e, el) {
+    if (e.key !== 'Tab') return;
+    const focusable = Array.from(
+      el.querySelectorAll('button:not([disabled]):not([hidden]), input:not([type="file"]), [href], [tabindex]:not([tabindex="-1"])')
+    ).filter((node) => node.offsetParent !== null);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+  imgDrawer.addEventListener('keydown', (e) => trapModalTab(e, imgDrawer));
+  lightbox.addEventListener('keydown', (e) => trapModalTab(e, lightbox));
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (lightbox.classList.contains('is-open')) closeModal(lightbox);
+    else if (imgDrawer.classList.contains('is-open')) closeModal(imgDrawer);
+    else if (!moreMenu.hidden) {
+      closeMoreMenu();
+      btnMore.focus();
+    }
+  });
+
   function openDrawer() {
+    closeMoreMenu();
+    openModal(imgDrawer, document.getElementById('btnCloseDrawer'));
     renderDrawerSlots();
-    imgDrawer.classList.add('is-open');
   }
 
   btnImgSrc.addEventListener('click', openDrawer);
   document.getElementById('btnOpenManager').addEventListener('click', openDrawer);
-  document.getElementById('btnCloseDrawer').addEventListener('click', () => imgDrawer.classList.remove('is-open'));
-  document.getElementById('btnRetryImg').addEventListener('click', () => resolveSlot(currentCardIdx, true));
+  document.getElementById('btnCloseDrawer').addEventListener('click', () => closeModal(imgDrawer));
+  imgDrawer.addEventListener('click', (e) => {
+    if (e.target === imgDrawer) closeModal(imgDrawer);
+  });
+  document.getElementById('btnRetryImg').addEventListener('click', () => {
+    clearCachedImgUrl(CARDS[currentCardIdx].id);
+    resolveSlot(currentCardIdx, true, true);
+  });
   document.getElementById('btnResetAllImgs').addEventListener('click', async () => {
     await idbClearAll();
-    probeAllSlots();
+    CARDS.forEach((c) => clearCachedImgUrl(c.id));
+    slotStates.forEach((st) => { st.status = 'idle'; st.url = ''; });
+    preloadStarted = false;
+    renderDrawerSlots();
+    await probeAllSlots();
+    renderDrawerSlots();
   });
 
   cardArtImg.addEventListener('click', () => {
     if (!cardArtImg.src || cardArtImg.classList.contains('is-hidden')) return;
     lightboxImg.src = cardArtImg.src;
-    lightbox.classList.add('is-open');
+    openModal(lightbox, document.getElementById('lightboxClose'));
   });
 
-  document.getElementById('lightboxClose').addEventListener('click', () => lightbox.classList.remove('is-open'));
+  document.getElementById('lightboxClose').addEventListener('click', () => closeModal(lightbox));
   lightbox.addEventListener('click', (e) => {
-    if (e.target === lightbox) lightbox.classList.remove('is-open');
+    if (e.target === lightbox) closeModal(lightbox);
   });
 
   /* ======================================================================
      10. INITIALIZATION
      ====================================================================== */
+  if (DEBUG) {
+    btnImgSrc.hidden = false;
+    document.getElementById('btnOpenManager').hidden = false;
+  }
+
   resizeCanvases();
   initSnow();
-  tickParticles();
-  window.addEventListener('resize', resizeCanvases);
-  probeAllSlots();
+  startParticles();
+
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      resizeCanvases();
+      initSnow();
+    }, 150);
+  }, { passive: true });
 
   const initialName = readUrlName();
+  const initialCard = readUrlCard();
+  if (initialCard >= 0) {
+    currentCardIdx = initialCard;
+    hasExplicitCard = true;
+  } else if (initialName) {
+    currentCardIdx = cardIndexForName(initialName);
+  }
+
   if (initialName) {
     recipientName = initialName;
+    hasRecipientName = true;
     nameInput.value = initialName;
     updateRecipientLabels();
+    writeUrlState();
+    resolveSlot(currentCardIdx, false);
     setStage('envelope');
   } else {
     setStage('input');
+    // A shared link already fixes the card, so it can load while typing.
+    if (hasExplicitCard) resolveSlot(currentCardIdx, false);
   }
 })();
