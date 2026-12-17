@@ -2607,3 +2607,13 @@ body[data-design="c"] .cover-art { background: #1A120B; }
   background: #161616;
 }
 .cover-loading, .cover-error { z-index: 6; }
+
+/* Bottom name bar title must be readable on black */
+.cover-layout .cover-title-wrap .cover-title {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #FFF7E8 !important;
+  -webkit-text-stroke: 0 !important;
+  padding: 0 !important;
+}
