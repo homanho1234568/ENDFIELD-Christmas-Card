@@ -2696,3 +2696,15 @@ body[data-design="c"] .cover-deco { color: #F5E9D2; }
 .top-meta-row { display: none !important; }
 .bot-stamp { font-size: 0 !important; line-height: 0; }
 .bot-stamp .bot-from { font-size: 11px; line-height: 1.4; display: block; margin: 0; }
+
+/* Transparent cutout stickers, no frame */
+.sticker-stage .sticker {
+  background-size: contain !important;
+  background-repeat: no-repeat;
+  border: none !important;
+  border-radius: 0 !important;
+  clip-path: none !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 10px 14px rgba(0,0,0,0.22));
+  aspect-ratio: 0.62;
+}

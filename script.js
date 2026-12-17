@@ -1589,17 +1589,19 @@
   cardArtImg.addEventListener('load', layoutCoverBars);
   window.addEventListener('resize', layoutCoverBars, { passive: true });
   function applyStickerArt(url) {
-    if (!url) return;
     layoutCoverBars();
-    const crops = STICKER_CROPS[currentCardIdx] || STICKER_CROPS[0];
-    const order = [0, 1, 2].sort(() => Math.random() - 0.5);
-    document.querySelectorAll('[data-sticker]').forEach((el) => {
-      const idx = Number(el.dataset.sticker) || 0;
-      el.style.backgroundImage = `url("${url}")`;
-      el.style.backgroundPosition = crops[order[idx]];
-      if (el.classList.contains('sticker--c')) el.style.display = Math.random() < 0.5 ? '' : 'none';
+    const pool = window.EF_STICKERS || {};
+    const picks = ['admin-a', 'admin-b'].sort(() => Math.random() - 0.5);
+    if (Math.random() < 0.5) picks.push('tree');
+    document.querySelectorAll('.sticker-stage [data-sticker]').forEach((el, i) => {
+      const key = picks[i];
+      if (!key || !pool[key]) { el.style.display = 'none'; return; }
+      el.style.display = '';
+      el.style.backgroundImage = `url("${pool[key]}")`;
+      el.style.backgroundPosition = 'center';
     });
   }
+
 
   const TEMPLATES = {
     warm: { title: 'Merry Christmas', body: '雪落塔衛二，燈火正暖。\n願你呢個冬天，有人陪你飲熱朱古力，\n有好消息敲門，有好夢陪你瞓。\n聖誕快樂，新一年順順利利。' },
