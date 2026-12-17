@@ -2441,3 +2441,11 @@ body[data-design="b"] .bot-blessing { padding-inline: 40px; }
 .sheet-bottom .sheet-inner-clip { padding-bottom: 16px; }
 .bot-footer { padding-bottom: 2px; }
 .bot-from { display: inline; margin-left: 10px; }
+
+/* Night cover: drop vertical text over artwork, lift outline number */
+body[data-design="c"] .cover-cn-vertical { display: none; }
+body[data-design="c"] .cover-num {
+  z-index: 3;
+  opacity: 0.55;
+  -webkit-text-stroke-color: rgba(232, 201, 122, 0.8);
+}
