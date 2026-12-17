@@ -1592,9 +1592,12 @@
     if (!url) return;
     layoutCoverBars();
     const crops = STICKER_CROPS[currentCardIdx] || STICKER_CROPS[0];
+    const order = [0, 1, 2].sort(() => Math.random() - 0.5);
     document.querySelectorAll('[data-sticker]').forEach((el) => {
+      const idx = Number(el.dataset.sticker) || 0;
       el.style.backgroundImage = `url("${url}")`;
-      el.style.backgroundPosition = crops[Number(el.dataset.sticker) || 0];
+      el.style.backgroundPosition = crops[order[idx]];
+      if (el.classList.contains('sticker--c')) el.style.display = Math.random() < 0.5 ? '' : 'none';
     });
   }
 
@@ -2123,7 +2126,7 @@
     closeMoreMenu();
     if (gyroOn) {
       gyroOn = false;
-      $('btnGyro').textContent = '體感3D：關';
+      $('btnGyro').textContent = '體感3D';
       $('btnGyro').setAttribute('aria-pressed', 'false');
       resetTilt();
       return;
@@ -2134,7 +2137,7 @@
         if (res !== 'granted') { showToast('未獲體感權限。'); return; }
       }
       gyroOn = true;
-      $('btnGyro').textContent = '體感3D：開';
+      $('btnGyro').textContent = '體感3D ✓';
       $('btnGyro').setAttribute('aria-pressed', 'true');
       showToast('體感3D 已開，傾斜手機睇卡片角度。');
     } catch (_) {
