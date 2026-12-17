@@ -2484,3 +2484,21 @@ body[data-design="c"] .top-fields div, body[data-design="c"] .top-design-title {
   border: 1px solid rgba(255, 247, 232, 0.55);
   backdrop-filter: none;
 }
+
+/* Art-first cover v2: whole illustration, no side crop, uniform button */
+.cover-layout::after { content: none !important; }
+.cover-art { object-fit: contain; background: var(--paper, #F6E7D2); }
+body[data-design="c"] .cover-art { background: #1A120B; }
+.cover-layout .cover-seal-btn {
+  align-self: center !important;
+  width: auto !important;
+  margin: auto auto 14px !important;
+  padding: 8px 22px !important;
+  background: rgba(18, 18, 18, 0.74) !important;
+  color: #FFF7E8 !important;
+  border: 1px solid rgba(255, 247, 232, 0.55) !important;
+  font-size: 12px !important;
+  letter-spacing: 0.22em !important;
+  text-align: center !important;
+}
+.top-design-title, .top-fields div { opacity: 1 !important; }
