@@ -2716,3 +2716,9 @@ body[data-design="c"] .cover-deco { color: #F5E9D2; }
 .sticker-stage { align-items: flex-end; gap: 10px; padding: 6px 10px 0; }
 .sticker-stage .sticker { height: 94%; width: auto; flex: 0 1 auto; aspect-ratio: 0.55; }
 .sticker-stage .sticker--c { height: 88%; }
+
+.sticker-stage .sticker {
+  background-color: transparent !important;
+  padding: 0 !important;
+  transform: none !important;
+}
