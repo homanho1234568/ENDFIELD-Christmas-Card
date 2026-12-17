@@ -1989,7 +1989,7 @@ body[data-design="b"] .cover-layout {
   background-size: 28px 28px;
 }
 body[data-design="b"] .cover-top-tag { align-self: stretch; justify-content: space-between; }
-body[data-design="b"] .cover-layout > div:nth-of-type(3) { align-self: stretch; }
+body[data-design="b"] .cover-title-wrap { align-self: stretch; }
 body[data-design="b"] .cover-title {
   font-size: clamp(22px, 5.4vw, 34px);
   letter-spacing: 0.16em;
@@ -2099,7 +2099,7 @@ body[data-design="c"] .bot-stamp { letter-spacing: 0.14em; }
   pointer-events: none;
   background: linear-gradient(180deg, rgba(10,10,10,0.28) 0%, transparent 26%, transparent 52%, rgba(10,10,10,0.42) 100%);
 }
-.cover-layout > div { position: relative; z-index: 4; }
+.cover-title-wrap { position: relative; z-index: 4; }
 .cover-layout .tri-strip, .cover-layout .cover-top-tag, .cover-layout .cover-seal-btn { position: relative; z-index: 4; }
 .cover-layout::after { z-index: 2; }
 .cover-loading, .cover-error {
@@ -2113,13 +2113,13 @@ body[data-design="c"] .bot-stamp { letter-spacing: 0.14em; }
   padding: 14px 18px;
   text-align: center;
 }
-body[data-design="a"] .cover-layout > div:nth-of-type(3),
-body[data-design="c"] .cover-layout > div:nth-of-type(3) {
+body[data-design="a"] .cover-title-wrap,
+body[data-design="c"] .cover-title-wrap {
   background: color-mix(in srgb, var(--paper-ivory) 84%, transparent);
   padding: 12px 16px;
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);
 }
-body[data-design="c"] .cover-layout > div:nth-of-type(3) {
+body[data-design="c"] .cover-title-wrap {
   background: rgba(16, 11, 6, 0.62);
 }
 .cover-top-tag { background: color-mix(in srgb, var(--paper-ivory) 78%, transparent); padding: 4px 8px; }
@@ -2432,3 +2432,12 @@ body[data-font="classic"] .blessing-line { font-family: var(--font-serif); }
 }
 .poem-sign { font-family: var(--font-wide); font-size: 11px; font-weight: 700; letter-spacing: 0.18em; color: var(--ink-soft); }
 .bottom-dock .dock-btn { padding-left: 9px; padding-right: 9px; font-size: 12.5px; }
+
+/* Cover overlay + sticker/footer fit fixes */
+.cover-shade, .cover-loading, .cover-error { position: absolute; }
+.sticker--bot-l, .sticker--bot-r { top: 92px; width: 44px; }
+.bot-blessing { padding-inline: 52px; min-height: 0; }
+body[data-design="b"] .bot-blessing { padding-inline: 40px; }
+.sheet-bottom .sheet-inner-clip { padding-bottom: 16px; }
+.bot-footer { padding-bottom: 2px; }
+.bot-from { display: inline; margin-left: 10px; }

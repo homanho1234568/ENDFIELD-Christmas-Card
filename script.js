@@ -1873,6 +1873,8 @@
   $('btnMakerPreview').addEventListener('click', () => {
     closeModal(makerDrawer);
     resetCardClosed();
+    resetEnvelope();
+    isEnvelopeBusy = false;
     setStage('envelope');
     updateCountdown();
     showToast('全螢幕預覽：拆開信封睇下效果。');
