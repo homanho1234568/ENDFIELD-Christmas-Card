@@ -2617,3 +2617,32 @@ body[data-design="c"] .cover-art { background: #1A120B; }
   -webkit-text-stroke: 0 !important;
   padding: 0 !important;
 }
+
+/* Art maximal first; deco/name only inside real letterbox space */
+.cover-layout { position: relative; display: block; padding: 0; }
+.cover-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.cover-deco {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  text-align: left;
+  background: transparent;
+  color: var(--bless-ink);
+  padding: 10px 16px;
+}
+body[data-design="c"] .cover-deco { color: #F5E9D2; }
+.cover-layout .cover-title-wrap {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  justify-content: center;
+  background: transparent;
+  padding: 10px 16px;
+}
+.cover-layout .cover-title { color: var(--bless-ink) !important; }
+body[data-design="c"] .cover-layout .cover-title { color: #F5E9D2 !important; }
+.cover-deco.is-off, .cover-title-wrap.is-off { display: none !important; }

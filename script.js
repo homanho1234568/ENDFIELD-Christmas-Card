@@ -1568,8 +1568,25 @@
     ['24% 42%', '50% 46%', '76% 42%'],
     ['26% 44%', '50% 48%', '74% 44%']
   ];
+  function layoutCoverBars() {
+    const cover = document.querySelector('.cover-layout');
+    const deco = document.querySelector('.cover-deco');
+    const cap = document.querySelector('.cover-title-wrap');
+    if (!cover || !deco || !cap || !cardArtImg.naturalWidth) return;
+    const cw = cover.clientWidth;
+    const ch = cover.clientHeight;
+    const ratio = cardArtImg.naturalWidth / cardArtImg.naturalHeight;
+    const shownH = Math.min(ch, cw / ratio);
+    const leftover = (ch - shownH) / 2;
+    const show = leftover >= 34;
+    deco.classList.toggle('is-off', !show);
+    cap.classList.toggle('is-off', !show);
+  }
+  cardArtImg.addEventListener('load', layoutCoverBars);
+  window.addEventListener('resize', layoutCoverBars, { passive: true });
   function applyStickerArt(url) {
     if (!url) return;
+    layoutCoverBars();
     const crops = STICKER_CROPS[currentCardIdx] || STICKER_CROPS[0];
     document.querySelectorAll('[data-sticker]').forEach((el) => {
       el.style.backgroundImage = `url("${url}")`;
