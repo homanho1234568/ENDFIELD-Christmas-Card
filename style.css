@@ -2531,3 +2531,43 @@ body[data-design="c"] .cover-art { background: #1A120B; }
   padding: 0 !important;
 }
 .cover-layout .cover-seal-btn { margin-top: 10px !important; }
+
+/* Open button below the card, Endfield deco in cover letterbox */
+.cover-deco {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  padding: 5px 14px;
+  background: rgba(18, 18, 18, 0.66);
+  color: #FFF7E8;
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  white-space: nowrap;
+}
+.cover-deco .deco-tri { color: #FFFA00; letter-spacing: 0; }
+.page-open-btn {
+  position: absolute;
+  left: 50%;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 40;
+  padding: 13px 34px;
+  min-height: 48px;
+  background: #FFFA00;
+  color: #161616;
+  border: none;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  cursor: pointer;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.page-open-btn:active { transform: translateX(-50%) scale(0.97); }
+#cardPerspective:has(#cardStack.is-open) .page-open-btn,
+#cardPerspective:has(#cardStack.is-opening) .page-open-btn { display: none; }
