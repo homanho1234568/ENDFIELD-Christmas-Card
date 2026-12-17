@@ -2502,3 +2502,32 @@ body[data-design="c"] .cover-art { background: #1A120B; }
   text-align: center !important;
 }
 .top-design-title, .top-fields div { opacity: 1 !important; }
+
+/* Small caption in the letterbox space only */
+.cover-layout .cover-title-wrap {
+  display: flex !important;
+  align-items: baseline;
+  gap: 12px;
+  align-self: center;
+  margin-top: auto;
+  padding: 6px 14px;
+  background: rgba(18, 18, 18, 0.62);
+  color: #FFF7E8;
+  text-align: center;
+}
+.cover-layout .cover-title {
+  font-size: 15px !important;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #FFF7E8 !important;
+  -webkit-text-stroke: 0 !important;
+  max-width: none !important;
+}
+.cover-layout .cover-sub {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: #FFD83D !important;
+  background: none !important;
+  padding: 0 !important;
+}
+.cover-layout .cover-seal-btn { margin-top: 10px !important; }
