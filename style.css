@@ -1927,3 +1927,138 @@ body[data-design="a"] .me-plaque {
   color: var(--ink);
   margin-top: 5px;
 }
+
+/* ==========================================================================
+   11. THREE DISTINCT LAYOUTS (not just palettes)
+   A 暖桃 = showcase: asymmetric, oversized type, offset artwork
+   B 冷庫 = console record: centred grid, field rows, numbered blessing
+   C 夜班 = night poster: right-aligned, hollow type, centred blessing
+   ========================================================================== */
+
+/* Giant outline design number on every cover */
+.cover-layout::after {
+  position: absolute;
+  z-index: 1;
+  font-family: var(--font-wide);
+  font-weight: 800;
+  font-stretch: 125%;
+  line-height: 0.9;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--ink);
+  opacity: 0.16;
+  pointer-events: none;
+}
+body[data-design="a"] .cover-layout::after { content: '01'; right: -8px; bottom: 6%; font-size: clamp(110px, 30vw, 190px); }
+body[data-design="b"] .cover-layout::after { content: '02'; left: 50%; top: 34%; transform: translateX(-50%); font-size: clamp(90px, 24vw, 150px); }
+body[data-design="c"] .cover-layout::after {
+  content: '03';
+  left: 2px;
+  top: 14%;
+  writing-mode: vertical-rl;
+  font-size: clamp(84px, 22vw, 140px);
+  -webkit-text-stroke-color: var(--gold-hi);
+  opacity: 0.28;
+}
+
+/* ---- A 暖桃 showcase ---- */
+body[data-design="a"] .cover-layout { align-items: flex-start; text-align: left; }
+body[data-design="a"] .cover-layout .tri-strip { width: 62%; height: 6px; }
+body[data-design="a"] .cover-top-tag { align-self: stretch; }
+body[data-design="a"] .cover-title { font-size: clamp(36px, 9vw, 58px); line-height: 0.98; max-width: 7.5ch; }
+body[data-design="a"] .cover-seal-btn { align-self: flex-start; margin-top: auto; }
+body[data-design="a"] .top-layout .top-meta-row:first-of-type {
+  background: var(--ink);
+  color: var(--paper-ivory);
+  padding: 5px 9px;
+}
+body[data-design="a"] .art-mat { width: 100%; transform: translateX(5px); box-shadow: 14px 14px 0 rgba(217, 138, 61, 0.4); }
+body[data-design="a"] .bot-header { flex-direction: column; align-items: flex-start; gap: 7px; border-bottom-width: 3px; }
+body[data-design="a"] .bot-merry { font-size: clamp(24px, 5.6vw, 38px); }
+body[data-design="a"] .bot-blessing { justify-content: flex-end; }
+body[data-design="a"] .blessing-line { border-bottom: none; border-left: 4px solid var(--ef-yellow); padding-left: 11px; font-size: clamp(12px, 2.9vw, 17px); }
+body[data-design="a"] .bot-footer { flex-direction: row-reverse; }
+body[data-design="a"] .bot-stamp { text-align: right; }
+
+/* ---- B 冷庫 console record ---- */
+body[data-design="b"] .cover-layout {
+  align-items: center;
+  text-align: center;
+  background-image:
+    linear-gradient(rgba(20, 33, 38, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(20, 33, 38, 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+body[data-design="b"] .cover-top-tag { align-self: stretch; justify-content: space-between; }
+body[data-design="b"] .cover-layout > div:nth-of-type(3) { align-self: stretch; }
+body[data-design="b"] .cover-title {
+  font-size: clamp(22px, 5.4vw, 34px);
+  letter-spacing: 0.16em;
+  border: 1px solid var(--ink);
+  padding: 14px 10px;
+  background: var(--paper-ivory);
+}
+body[data-design="b"] .cover-sub { display: block; text-align: center; margin-top: 0; }
+body[data-design="b"] .cover-seal-btn { align-self: stretch; text-align: center; margin-top: auto; }
+body[data-design="b"] .art-mat { width: 82%; outline: 1px solid var(--ink); outline-offset: 6px; box-shadow: none; }
+body[data-design="b"] .top-layout .top-meta-row { border-top: 1px solid var(--guide-line); border-bottom: 1px solid var(--guide-line); padding: 5px 2px; }
+body[data-design="b"] .bot-header { flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+body[data-design="b"] .bot-blessing { counter-reset: blessing; justify-content: center; }
+body[data-design="b"] .blessing-line { display: flex; align-items: baseline; gap: 10px; text-align: left; }
+body[data-design="b"] .blessing-line::before {
+  counter-increment: blessing;
+  content: counter(blessing, decimal-leading-zero);
+  font-family: var(--font-wide);
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  background: var(--ink);
+  color: var(--paper-ivory);
+  padding: 1px 7px 1px 5px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%);
+  flex-shrink: 0;
+}
+body[data-design="b"] .bot-footer { flex-direction: column-reverse; align-items: center; gap: 7px; }
+body[data-design="b"] .bot-stamp { text-align: center; }
+body[data-design="b"] .env-address { left: 50%; transform: translateX(-50%); text-align: center; border-left: none; padding-left: 0; }
+
+/* ---- C 夜班 night poster ---- */
+body[data-design="c"] .cover-layout { align-items: flex-end; text-align: right; }
+body[data-design="c"] .cover-layout .tri-strip { order: 5; width: 46%; margin-top: 14px; }
+body[data-design="c"] .cover-top-tag { align-self: stretch; flex-direction: row-reverse; }
+body[data-design="c"] .cover-title {
+  font-size: clamp(34px, 8.4vw, 54px);
+  line-height: 1.02;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.5px var(--gold-hi);
+}
+body[data-design="c"] .cover-seal-btn { align-self: flex-end; margin-top: auto; }
+body[data-design="c"] .art-mat {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--gold-mid);
+  outline: 1px solid rgba(232, 201, 122, 0.45);
+  outline-offset: 5px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 12px 12px 0 rgba(201, 162, 75, 0.28);
+}
+body[data-design="c"] .top-layout .top-meta-row { justify-content: center; gap: 18px; letter-spacing: 0.3em; }
+body[data-design="c"] .bot-header { flex-direction: column-reverse; align-items: center; gap: 7px; text-align: center; border-bottom: none; }
+body[data-design="c"] .bot-merry {
+  font-size: clamp(26px, 6vw, 40px);
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.2px var(--gold-hi);
+}
+body[data-design="c"] .bot-blessing { justify-content: center; text-align: center; }
+body[data-design="c"] .blessing-line { border-bottom: none; letter-spacing: 0.06em; padding: 6px 0; font-size: clamp(12px, 2.9vw, 17px); }
+body[data-design="c"] .bot-footer { flex-direction: column; align-items: center; gap: 7px; }
+body[data-design="c"] .bot-stamp { text-align: center; order: 2; }
+body[data-design="c"] .env-address {
+  left: auto;
+  right: clamp(12px, 3vw, 22px);
+  text-align: right;
+  border-left: none;
+  border-right: 2.5px solid var(--ef-yellow);
+  padding-left: 0;
+  padding-right: 9px;
+}
