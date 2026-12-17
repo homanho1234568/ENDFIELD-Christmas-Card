@@ -1592,7 +1592,7 @@
     layoutCoverBars();
     const pool = window.EF_STICKERS || {};
     const picks = ['admin-a', 'admin-b'].sort(() => Math.random() - 0.5);
-    if (Math.random() < 0.5) picks.push('tree');
+    picks.push('tree');
     document.querySelectorAll('.sticker-stage [data-sticker]').forEach((el, i) => {
       const key = picks[i];
       if (!key || !pool[key]) { el.style.display = 'none'; return; }
