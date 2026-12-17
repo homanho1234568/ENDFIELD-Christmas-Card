@@ -1888,3 +1888,25 @@ body[data-design="b"][data-tint="mint"] .bg-contours { color: #2ED3A6; }
 body[data-design="c"] .bg-contours { color: #C9A24B; opacity: 0.18; }
 body[data-design] .contour-layer { color: var(--ink); opacity: 0.12; }
 body[data-design="c"] .contour-layer { color: #E8C97A; opacity: 0.16; }
+
+/* Polish from live check: address above flap, bottom sheet follows design paper */
+.env-address { z-index: 5; }
+body[data-design] .sheet-bottom {
+  background: linear-gradient(155deg, var(--paper-ivory-2) 0%, var(--paper-ivory) 100%);
+  border-color: var(--guide-line);
+}
+body[data-design="c"] .sheet-bottom {
+  background: linear-gradient(155deg, #241A10 0%, #170F08 100%);
+}
+body[data-design="b"] .me-plaque {
+  background: #142126;
+  border-color: rgba(125, 230, 255, 0.55);
+}
+body[data-design="b"][data-tint="mint"] .me-plaque {
+  background: #0F241B;
+  border-color: rgba(46, 211, 166, 0.55);
+}
+body[data-design="a"] .me-plaque {
+  background: #26180D;
+  border-color: rgba(255, 179, 31, 0.55);
+}
