@@ -360,38 +360,63 @@
   /* ======================================================================
      4. PROCEDURAL SVG TOPOGRAPHIC CONTOURS (stroke-opacity="1")
      ====================================================================== */
+  /* Contour v2: open topographic arcs spilling in from two opposite
+     corners (peaks sit off-canvas), plus a soft diagonal ridge.
+     Lines never close into ellipses, spacing is irregular, and every
+     third ring is a slightly heavier index contour. */
   function buildContours(w, h, seed) {
+    const phase = seed * 1.37;
     const peaks = [
-      { cx: w * (0.24 + ((seed * 13) % 10) * 0.01), cy: h * (0.42 + ((seed * 7) % 8) * 0.01), rx: w * 0.34, ry: h * 0.48 },
-      { cx: w * (0.78 - ((seed * 11) % 10) * 0.01), cy: h * (0.6 - ((seed * 5) % 8) * 0.01), rx: w * 0.3, ry: h * 0.42 }
+      { cx: w * (1.04 - (seed % 3) * 0.03), cy: h * (-0.1 + (seed % 2) * 0.05), a0: Math.PI * 0.42, a1: Math.PI * 1.08 },
+      { cx: w * (-0.06 + (seed % 2) * 0.04), cy: h * (1.08 - (seed % 3) * 0.03), a0: Math.PI * -0.58, a1: Math.PI * 0.08 }
     ];
-    const rings = [0.22, 0.36, 0.5, 0.66, 0.82, 0.98];
+    const radii = [0.16, 0.27, 0.41, 0.53, 0.68, 0.82, 0.99, 1.17];
     let paths = '';
     peaks.forEach((p, pi) => {
-      rings.forEach((s, si) => {
-        const n = 28;
+      radii.forEach((r, ri) => {
+        const n = 36;
         const pts = [];
-        for (let i = 0; i < n; i++) {
-          const a = (Math.PI * 2 * i) / n;
-          const wob = 1 + 0.09 * Math.sin(a * 3 + seed + pi * 1.7 + si * 0.24) + 0.045 * Math.cos(a * 5 - seed * 0.8);
-          pts.push([p.cx + Math.cos(a) * p.rx * s * wob, p.cy + Math.sin(a) * p.ry * s * wob]);
+        for (let i = 0; i <= n; i++) {
+          const a = p.a0 + ((p.a1 - p.a0) * i) / n;
+          const wob = 1
+            + 0.07 * Math.sin(a * 3 + phase + pi * 2.1 + ri * 0.35)
+            + 0.04 * Math.cos(a * 6 - phase * 0.7 + ri * 0.2)
+            + 0.02 * Math.sin(a * 11 + phase);
+          pts.push([
+            p.cx + Math.cos(a) * w * r * wob,
+            p.cy + Math.sin(a) * h * r * 1.18 * wob
+          ]);
         }
-        let d = '';
-        for (let i = 0; i < n; i++) {
-          const c = pts[i];
-          const nx = pts[(i + 1) % n];
-          const mx = (c[0] + nx[0]) / 2;
-          const my = (c[1] + nx[1]) / 2;
-          if (i === 0) {
-            const pv = pts[n - 1];
-            d += `M ${((pv[0] + c[0]) / 2).toFixed(1)},${((pv[1] + c[1]) / 2).toFixed(1)} `;
-          }
-          d += `Q ${c[0].toFixed(1)},${c[1].toFixed(1)} ${mx.toFixed(1)},${my.toFixed(1)} `;
+        let d = `M ${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)} `;
+        for (let i = 1; i < pts.length - 1; i++) {
+          const mx = (pts[i][0] + pts[i + 1][0]) / 2;
+          const my = (pts[i][1] + pts[i + 1][1]) / 2;
+          d += `Q ${pts[i][0].toFixed(1)},${pts[i][1].toFixed(1)} ${mx.toFixed(1)},${my.toFixed(1)} `;
         }
-        d += 'Z';
-        paths += `<path d="${d}" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="1" />`;
+        const index = ri % 3 === 2;
+        paths += `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${index ? 1.5 : 1}" stroke-opacity="${index ? 0.9 : 0.62}" />`;
       });
     });
+    /* Diagonal ridge: three long open curves crossing the lower middle */
+    for (let k = 0; k < 3; k++) {
+      const yBase = h * (0.62 + k * 0.09);
+      const n = 24;
+      const pts = [];
+      for (let i = 0; i <= n; i++) {
+        const x = (w * i) / n;
+        const y = yBase
+          - Math.sin((i / n) * Math.PI) * h * 0.16
+          + Math.sin(i * 0.9 + phase + k * 1.3) * h * 0.018;
+        pts.push([x, y]);
+      }
+      let d = `M ${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)} `;
+      for (let i = 1; i < pts.length - 1; i++) {
+        const mx = (pts[i][0] + pts[i + 1][0]) / 2;
+        const my = (pts[i][1] + pts[i + 1][1]) / 2;
+        d += `Q ${pts[i][0].toFixed(1)},${pts[i][1].toFixed(1)} ${mx.toFixed(1)},${my.toFixed(1)} `;
+      }
+      paths += `<path d="${d}" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.45" />`;
+    }
     return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice">${paths}</svg>`;
   }
 

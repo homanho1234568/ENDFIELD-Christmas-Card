@@ -1879,3 +1879,12 @@ body[data-design="c"] .contour-layer { color: #C9A24B; }
   pointer-events: none;
 }
 #cardStack.is-open ~ .drag-hint { opacity: 1; }
+
+/* Contour v2 colours: quiet ink on paper, tinted light on the desk */
+body[data-design] .bg-contours { opacity: 0.15; }
+body[data-design="a"] .bg-contours { color: #F6C177; }
+body[data-design="b"] .bg-contours { color: #7DE6FF; opacity: 0.12; }
+body[data-design="b"][data-tint="mint"] .bg-contours { color: #2ED3A6; }
+body[data-design="c"] .bg-contours { color: #C9A24B; opacity: 0.18; }
+body[data-design] .contour-layer { color: var(--ink); opacity: 0.12; }
+body[data-design="c"] .contour-layer { color: #E8C97A; opacity: 0.16; }
