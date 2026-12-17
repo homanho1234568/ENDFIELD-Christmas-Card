@@ -2646,3 +2646,28 @@ body[data-design="c"] .cover-deco { color: #F5E9D2; }
 .cover-layout .cover-title { color: var(--bless-ink) !important; }
 body[data-design="c"] .cover-layout .cover-title { color: #F5E9D2 !important; }
 .cover-deco.is-off, .cover-title-wrap.is-off { display: none !important; }
+
+/* Endfield yellow band deco, only in leftover space */
+.cover-deco { background: #FFFA00; color: #161616; }
+.cover-deco .deco-big { font-family: var(--font-sans); font-weight: 900; letter-spacing: 0.06em; }
+.cover-deco .deco-small { font-family: var(--font-mono, monospace); font-weight: 700; letter-spacing: 0.18em; }
+.cover-deco.is-horizontal {
+  display: flex; align-items: baseline; gap: 14px;
+  top: 0; left: 0; right: 0; padding: 8px 16px;
+}
+.cover-deco.is-horizontal .deco-big { font-size: 20px; }
+.cover-deco.is-horizontal .deco-small { font-size: 10px; }
+.cover-deco.is-vertical {
+  top: 0; bottom: 0; left: 0; right: auto;
+  width: 54px;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  gap: 18px; padding: 18px 0;
+}
+.cover-deco.is-vertical .deco-big {
+  writing-mode: vertical-rl; transform: rotate(180deg);
+  font-size: 30px; line-height: 1;
+}
+.cover-deco.is-vertical .deco-small {
+  writing-mode: vertical-rl; transform: rotate(180deg);
+  font-size: 9px; white-space: nowrap;
+}

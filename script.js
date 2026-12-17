@@ -1577,10 +1577,14 @@
     const ch = cover.clientHeight;
     const ratio = cardArtImg.naturalWidth / cardArtImg.naturalHeight;
     const shownH = Math.min(ch, cw / ratio);
-    const leftover = (ch - shownH) / 2;
-    const show = leftover >= 34;
-    deco.classList.toggle('is-off', !show);
-    cap.classList.toggle('is-off', !show);
+    const shownW = Math.min(cw, ch * ratio);
+    const leftoverY = (ch - shownH) / 2;
+    const leftoverX = (cw - shownW) / 2;
+    deco.classList.remove('is-vertical', 'is-horizontal');
+    if (leftoverX >= 54) deco.classList.add('is-vertical');
+    else if (leftoverY >= 34) deco.classList.add('is-horizontal');
+    deco.classList.toggle('is-off', leftoverX < 54 && leftoverY < 34);
+    cap.classList.toggle('is-off', leftoverY < 34);
   }
   cardArtImg.addEventListener('load', layoutCoverBars);
   window.addEventListener('resize', layoutCoverBars, { passive: true });
