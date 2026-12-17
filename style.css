@@ -1910,3 +1910,20 @@ body[data-design="a"] .me-plaque {
   background: #26180D;
   border-color: rgba(255, 179, 31, 0.55);
 }
+
+/* Envelope address: accent chip label, readable on every design */
+.env-address { border-left-color: var(--ef-yellow); }
+.env-address-label {
+  display: inline-block;
+  background: var(--ef-yellow);
+  color: #161616;
+  padding: 2px 12px 2px 7px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
+}
+.env-address-name {
+  font-family: var(--font-wide);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  margin-top: 5px;
+}
