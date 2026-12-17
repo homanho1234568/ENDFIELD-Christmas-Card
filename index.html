@@ -18,10 +18,10 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230c0d0f'/%3E%3Cpath d='M32 8 56 32 32 56 8 32Z' fill='none' stroke='%23FFE600' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23FFE600'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,700&family=JetBrains+Mono:wght@400;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@50..125,100..900&family=Cormorant+Garamond:ital,wght@1,700&family=JetBrains+Mono:wght@400;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
-<body data-stage="input">
+<body data-stage="input" data-design="a" data-tint="warm">
   <div class="global-bg" aria-hidden="true"></div>
   <div class="bg-contours" id="bgContours" aria-hidden="true"></div>
   <div class="ef-grid-overlay" aria-hidden="true"></div>
@@ -114,6 +114,7 @@
               <span class="card-reticle br"></span>
               <div class="foil-sheen" id="botSheen"></div>
 
+              <div class="tri-strip tri-strip--small" aria-hidden="true"><span></span><span></span><span></span></div>
               <div class="bot-header">
                 <span class="bot-merry">Merry Christmas</span>
                 <span class="bot-recipient-tag" id="botRecipient">TO // 指揮官</span>
@@ -137,6 +138,9 @@
             </div>
           </div>
 
+          <div class="card-edge edge-left" aria-hidden="true"></div>
+          <div class="card-edge edge-right" aria-hidden="true"></div>
+
           <!-- Continuous fold/spine bridging the two pages -->
           <div class="card-spine" aria-hidden="true"></div>
 
@@ -153,7 +157,8 @@
                 <span class="card-reticle br"></span>
                 <div class="foil-sheen" id="coverSheen"></div>
 
-                <div class="cover-top-tag">TALOS-II // SECTOR 04 // 2026.12</div>
+                <div class="tri-strip" aria-hidden="true"><span></span><span></span><span></span></div>
+                <div class="cover-top-tag">// CHRISTMAS CARD <span class="design-tag" id="designTag">No.001</span></div>
                 <div>
                   <div class="cover-title">Merry Christmas</div>
                   <div class="cover-sub" id="coverSub">TO // 指揮官</div>
@@ -173,8 +178,9 @@
                 <span class="card-reticle br"></span>
                 <div class="foil-sheen" id="topSheen"></div>
 
+                <div class="tri-strip tri-strip--small" aria-hidden="true"><span></span><span></span><span></span></div>
                 <div class="top-meta-row">
-                  <span><span class="ef-yellow-pip"></span>TALOS-II // SECTOR 04</span>
+                  <span><span class="ef-yellow-pip"></span>// TALOS-II │ SECTOR 04</span>
                   <span id="cardCode">EF-XMAS-01</span>
                 </div>
 
@@ -202,6 +208,7 @@
             </div>
           </div>
         </div>
+        <div class="drag-hint" id="dragHint" aria-hidden="true">拖動卡片查看不同角度 │ 雙擊還原</div>
       </div>
     </div>
 
@@ -212,6 +219,7 @@
       <button class="dock-btn" id="btnShare" type="button">分享</button>
       <button class="dock-btn" id="btnMore" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="moreMenu">更多</button>
       <div class="more-menu" id="moreMenu" role="menu" aria-label="更多操作" hidden>
+        <button class="more-btn" id="btnDesign" type="button" role="menuitem">設計：01 暖桃</button>
         <button class="more-btn" id="btnReplay" type="button" role="menuitem">重播開卡</button>
         <button class="more-btn" id="btnSound" type="button" role="menuitem" aria-pressed="true">音效：開</button>
         <button class="more-btn" id="btnRename" type="button" role="menuitem">重填名字</button>

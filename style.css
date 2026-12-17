@@ -1586,3 +1586,296 @@ body[data-stage="card"] .global-bg {
   }
   .blessing-line { opacity: 1 !important; transform: none !important; }
 }
+/* ==========================================================================
+   9. ENDFIELD UI DESIGN SYSTEM — THREE CARD DESIGNS
+   Extracted grammar: paper + ink, ONE accent used as fill only, cut corner
+   = pressable, wide uppercase Latin over bold Chinese, // eyebrows,
+   numbered tags, hairlines, hatch shadows, tri-colour strip, no radius.
+   Design A 暖桃 (site/warm)  -> artwork 01 peach-orange background
+   Design B 冷庫 (coldstore)  -> artwork 02/03 cool grey, 05 mint-teal
+   Design C 夜班 (nightshift) -> artwork 04 dark brown + gold glow
+   ========================================================================== */
+:root {
+  --font-wide: 'Saira', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  --drag-x: 0deg;
+  --drag-y: 0deg;
+  --edge-opacity: 0;
+  --cut: 10px;
+}
+
+body[data-design="a"] {
+  --ef-yellow: #FFB31F;
+  --paper-ivory: #FBF1E2;
+  --paper-ivory-2: #F2D7B8;
+  --paper-env: #F6E7D2;
+  --paper-env-deep: #EBC9A3;
+  --ink: #26180D;
+  --ink-soft: rgba(38, 24, 13, 0.72);
+  --gold-dark: #8A4E16;
+  --gold-mid: #D98A3D;
+  --gold-hi: #F6C177;
+  --guide-line: rgba(138, 78, 22, 0.28);
+  --desk-hi: #2B1D12;
+  --cut: 14px;
+}
+
+body[data-design="b"] {
+  --ef-yellow: #7DE6FF;
+  --paper-ivory: #EFF3F4;
+  --paper-ivory-2: #DCE6EA;
+  --paper-env: #E8EEF0;
+  --paper-env-deep: #CBD9DE;
+  --ink: #142126;
+  --ink-soft: rgba(20, 33, 38, 0.7);
+  --gold-dark: #2C5A66;
+  --gold-mid: #4E93A3;
+  --gold-hi: #BFE3F2;
+  --guide-line: rgba(44, 90, 102, 0.26);
+  --desk-hi: #16242A;
+  --cut: 6px;
+}
+
+body[data-design="b"][data-tint="mint"] {
+  --ef-yellow: #2ED3A6;
+  --paper-ivory: #EDF8EF;
+  --paper-ivory-2: #CDEEDB;
+  --paper-env: #E2F3E7;
+  --paper-env-deep: #B9E4CC;
+  --ink: #0F241B;
+  --ink-soft: rgba(15, 36, 27, 0.7);
+  --gold-dark: #17614A;
+  --gold-mid: #2FA88F;
+  --gold-hi: #B8F0C8;
+  --guide-line: rgba(23, 97, 74, 0.26);
+  --desk-hi: #122A24;
+}
+
+body[data-design="c"] {
+  --ef-yellow: #E8C97A;
+  --paper-ivory: #2A1D11;
+  --paper-ivory-2: #1A120B;
+  --paper-env: #2E2114;
+  --paper-env-deep: #1E150D;
+  --ink: #F5E9D2;
+  --ink-soft: rgba(245, 233, 210, 0.72);
+  --gold-dark: #C9A24B;
+  --gold-mid: #E8C97A;
+  --gold-hi: #F5D9A0;
+  --guide-line: rgba(232, 201, 122, 0.28);
+  --desk-hi: #241A10;
+  --desk-lo: #0D0906;
+  --cut: 12px;
+}
+
+/* Ground texture per design */
+body[data-design="b"] .ef-grid-overlay {
+  background-image:
+    linear-gradient(rgba(125, 230, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(125, 230, 255, 0.07) 1px, transparent 1px);
+  background-size: 34px 34px;
+}
+body[data-design="b"] .bg-contours { opacity: 0.1; }
+body[data-design="c"] .bg-contours { color: #C9A24B; opacity: 0.22; }
+body[data-design="a"] .contour-layer { opacity: 0.2; }
+
+/* Tri-colour strip: page start + card headers only */
+.tri-strip {
+  display: flex;
+  height: 3px;
+  width: 100%;
+  position: relative;
+  z-index: 4;
+  flex-shrink: 0;
+}
+.tri-strip span { flex: 1; }
+.tri-strip span:nth-child(1) { background: #FF00F0; }
+.tri-strip span:nth-child(2) { background: var(--ef-yellow); }
+.tri-strip span:nth-child(3) { background: #00FFA2; }
+.tri-strip--small { margin-bottom: 6px; }
+
+/* Wide Latin type, bold Chinese, no serif/script on the card */
+.cover-title,
+.bot-merry,
+.env-slip-title {
+  font-family: var(--font-wide);
+  font-style: normal;
+  font-weight: 800;
+  font-stretch: 125%;
+  text-transform: uppercase;
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  color: var(--ink);
+  -webkit-text-fill-color: currentColor;
+  filter: none;
+}
+.cover-title {
+  font-size: clamp(26px, 6.6vw, 48px);
+  letter-spacing: 0.02em;
+  line-height: 1.08;
+}
+.bot-merry { font-size: clamp(17px, 4vw, 27px); letter-spacing: 0.03em; }
+.cover-top-tag,
+.top-meta-row,
+.bot-recipient-tag,
+.cover-sub,
+.bot-stamp,
+.env-address-label,
+.env-slip-sub {
+  font-family: var(--font-wide);
+  font-stretch: 112%;
+  letter-spacing: 0.14em;
+}
+.cover-top-tag {
+  color: var(--ink);
+  border-bottom: 1px solid var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.design-tag {
+  background: var(--ink);
+  color: var(--paper-ivory);
+  padding: 2px 12px 2px 7px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
+  letter-spacing: 0.08em;
+}
+.blessing-line {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.bot-header { border-bottom: 1px solid var(--ink); }
+.bot-recipient-tag {
+  background: var(--ef-yellow);
+  color: #161616;
+  border-left: none;
+  padding: 3px 14px 3px 8px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+}
+.cover-sub {
+  display: inline-block;
+  background: var(--ef-yellow);
+  color: #161616;
+  font-weight: 700;
+  padding: 3px 16px 3px 9px;
+  margin-top: 10px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%);
+}
+
+/* Hairline frame instead of gold foil frame */
+.gold-frame { border: 1px solid var(--ink); opacity: 0.55; }
+.gold-frame::after { display: none; }
+.card-reticle { border-color: var(--ink); }
+
+/* Artwork frame: ink mat + hatch offset shadow */
+.art-mat {
+  background: #161616;
+  border: none;
+  box-shadow: 10px 10px 0 rgba(22, 22, 22, 0.22);
+}
+body[data-design="c"] .art-mat {
+  background: #0F0B07;
+  box-shadow: 10px 10px 0 rgba(201, 162, 75, 0.35);
+}
+
+/* Night design: warm glow behind the top page, readable meta text */
+body[data-design="c"] .lid-face {
+  background:
+    radial-gradient(ellipse 90% 70% at 50% 0%, rgba(232, 201, 122, 0.3) 0%, transparent 58%),
+    linear-gradient(155deg, #2A1D11 0%, #1A120B 100%);
+}
+body[data-design="c"] .sheet-bottom {
+  background: linear-gradient(155deg, #241A10 0%, #170F08 100%);
+}
+body[data-design="c"] .top-meta-row,
+body[data-design="c"] .bot-stamp { color: rgba(245, 233, 210, 0.66); }
+body[data-design="c"] .me-plaque {
+  background: #2A1E12;
+  border-color: rgba(232, 201, 122, 0.6);
+}
+body[data-design="c"] .contour-layer { color: #C9A24B; }
+
+/* Cut corner = pressable; radius 0 everywhere else */
+.cover-seal-btn {
+  border-radius: 0;
+  background: var(--ef-yellow);
+  color: #161616;
+  border: none;
+  animation: none;
+  padding: 9px calc(18px + var(--cut)) 9px 18px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+}
+.env-hint { border-radius: 0; }
+.bottom-dock {
+  border-radius: 0;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+}
+.dock-btn {
+  border-radius: 0;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+  font-family: var(--font-wide);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.dock-btn.is-active { background: var(--ef-yellow); color: #161616; }
+.more-menu { border-radius: 0; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%); }
+.more-btn { border-radius: 0; }
+.toast { border-radius: 0; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); }
+.drawer-panel { border-radius: 0; }
+.slot-card { border-radius: 0; }
+.mini-btn { border-radius: 0; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%); }
+.ef-title { font-family: var(--font-wide); font-stretch: 112%; letter-spacing: 0.1em; }
+
+/* Drag to rotate: show the card from other angles */
+#cardStack {
+  touch-action: pan-y;
+  transform: translateY(calc((var(--sheet-h) + var(--spine-gap)) * -0.5))
+    rotateX(calc(var(--tilt-x) + var(--drag-x)))
+    rotateY(calc(var(--tilt-y) + var(--drag-y)));
+}
+#cardStack.is-opening,
+#cardStack.is-open {
+  transform: translateY(0)
+    rotateX(calc(var(--tilt-x) + var(--drag-x)))
+    rotateY(calc(var(--tilt-y) + var(--drag-y)));
+}
+#cardStack.is-open { cursor: grab; }
+#cardStack.is-dragging {
+  cursor: grabbing;
+  transition: none;
+  will-change: transform;
+}
+.card-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 12px;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--edge-opacity);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--paper-ivory) 0 2px,
+    var(--paper-ivory-2) 2px 4px
+  );
+}
+.edge-left { left: -6px; transform: rotateY(-90deg); }
+.edge-right { right: -6px; transform: rotateY(90deg); }
+.drag-hint {
+  position: absolute;
+  left: 50%;
+  bottom: -46px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: var(--font-wide);
+  font-stretch: 112%;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: rgba(240, 234, 218, 0.78);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+#cardStack.is-open ~ .drag-hint { opacity: 1; }

@@ -63,6 +63,37 @@
     }
   ];
 
+  /* Three designs, auto-matched to each artwork's background palette:
+     A 暖桃 (01 peach/orange) · B 冷庫 (02/03 cool grey, 05 mint-teal)
+     C 夜班 (04 dark brown + gold glow) */
+  const DESIGN_BY_CARD = [
+    { design: 'a', tint: 'warm', label: '01 暖桃' },
+    { design: 'b', tint: 'gray', label: '02 冷庫' },
+    { design: 'b', tint: 'gray', label: '02 冷庫' },
+    { design: 'c', tint: 'night', label: '03 夜班' },
+    { design: 'b', tint: 'mint', label: '02 冷庫' }
+  ];
+  const DESIGN_ORDER = [
+    { design: 'a', label: '01 暖桃' },
+    { design: 'b', label: '02 冷庫' },
+    { design: 'c', label: '03 夜班' }
+  ];
+  let manualDesign = null;
+  let currentDesign = 'a';
+
+  function applyDesign() {
+    const auto = DESIGN_BY_CARD[currentCardIdx];
+    const design = manualDesign || auto.design;
+    currentDesign = design;
+    document.body.dataset.design = design;
+    document.body.dataset.tint = design === 'b' ? auto.tint === 'warm' || auto.tint === 'night' ? 'mint' : auto.tint : auto.tint;
+    const meta = DESIGN_ORDER.find((d) => d.design === design);
+    const tag = document.getElementById('designTag');
+    if (tag) tag.textContent = `No.00${DESIGN_ORDER.indexOf(meta) + 1}`;
+    const btn = document.getElementById('btnDesign');
+    if (btn) btn.textContent = `設計：${meta.label}`;
+  }
+
   function buildCandidates(id) {
     const encPng = encodeURIComponent(`https://i.meee.com.tw/${id}.png`);
     const encJpg = encodeURIComponent(`https://i.meee.com.tw/${id}.jpg`);
@@ -647,6 +678,14 @@
   }
 
   // Same name -> same card, so a shared link does not change on reload.
+  function readUrlDesign() {
+    try {
+      const d = new URLSearchParams(window.location.search).get('design');
+      if (d === 'a' || d === 'b' || d === 'c') return d;
+    } catch (_) {}
+    return null;
+  }
+
   function cardIndexForName(name) {
     let hash = 0;
     for (let i = 0; i < name.length; i++) {
@@ -662,6 +701,8 @@
     if (hasRecipientName) url.searchParams.set('name', recipientName);
     else url.searchParams.delete('name');
     url.searchParams.set('card', String(currentCardIdx + 1));
+    if (manualDesign) url.searchParams.set('design', manualDesign);
+    else url.searchParams.delete('design');
     return url.toString();
   }
 
@@ -753,6 +794,7 @@
 
   function renderCardContent(animateReveal) {
     const card = CARDS[currentCardIdx];
+    applyDesign();
     cardCode.textContent = card.code;
     cardArtImg.alt = `終末地聖誕插畫 ${card.code}`;
     lightboxImg.alt = `放大檢視終末地聖誕插畫 ${card.code}`;
@@ -830,6 +872,7 @@
     recipientName = val.slice(0, 24);
     hasRecipientName = true;
     if (!hasExplicitCard) currentCardIdx = cardIndexForName(recipientName);
+    applyDesign();
     updateRecipientLabels();
     writeUrlState();
     // Load only this recipient's card while they are looking at the envelope.
@@ -890,6 +933,23 @@
     cardStack.style.setProperty('--tilt-x', '0deg');
     cardStack.style.setProperty('--tilt-y', '0deg');
     cardStack.style.setProperty('--glare-opacity', '0');
+  }
+
+  let dragX = 0;
+  let dragY = 0;
+  let suppressArtClickUntil = 0;
+  function setDrag(x, y) {
+    dragX = Math.max(-20, Math.min(20, x));
+    dragY = Math.max(-42, Math.min(42, y));
+    cardStack.style.setProperty('--drag-x', `${dragX.toFixed(2)}deg`);
+    cardStack.style.setProperty('--drag-y', `${dragY.toFixed(2)}deg`);
+    cardStack.style.setProperty('--edge-opacity', String(Math.min(1, Math.abs(dragY) / 22)));
+    cardStack.style.setProperty('--glare-x', `${50 + dragY * 1.1}%`);
+    cardStack.style.setProperty('--glare-y', `${50 - dragX * 1.4}%`);
+    cardStack.style.setProperty('--glare-opacity', Math.abs(dragY) > 2 || Math.abs(dragX) > 2 ? '1' : '0');
+  }
+  function resetDrag() {
+    setDrag(0, 0);
   }
 
   function resetCardClosed() {
@@ -977,6 +1037,91 @@
     cardStage.addEventListener('pointerleave', resetTilt);
   }
 
+  /* Drag / swipe to view the opened card from other angles.
+     Horizontal drag rotates Y, vertical drag rotates X; the angle holds
+     after release (with a little inertia), double-tap resets. */
+  (function initDragRotate() {
+    let dragging = false;
+    let pointerId = null;
+    let startX = 0;
+    let startY = 0;
+    let startDragX = 0;
+    let startDragY = 0;
+    let lastX = 0;
+    let lastY = 0;
+    let lastT = 0;
+    let velY = 0;
+    let velX = 0;
+    let inertiaRaf = null;
+
+    function stopInertia() {
+      if (inertiaRaf !== null) cancelAnimationFrame(inertiaRaf);
+      inertiaRaf = null;
+    }
+    function runInertia() {
+      if (prefersReducedMotion) return;
+      const step = () => {
+        velY *= 0.94;
+        velX *= 0.94;
+        if (Math.abs(velY) < 0.01 && Math.abs(velX) < 0.01) {
+          inertiaRaf = null;
+          return;
+        }
+        setDrag(dragX + velX * 16, dragY + velY * 16);
+        inertiaRaf = requestAnimationFrame(step);
+      };
+      inertiaRaf = requestAnimationFrame(step);
+    }
+
+    cardStack.addEventListener('pointerdown', (e) => {
+      if (!isCardOpen) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      stopInertia();
+      dragging = true;
+      pointerId = e.pointerId;
+      startX = lastX = e.clientX;
+      startY = lastY = e.clientY;
+      startDragX = dragX;
+      startDragY = dragY;
+      lastT = performance.now();
+      velX = 0;
+      velY = 0;
+      cardStack.classList.add('is-dragging');
+      try { cardStack.setPointerCapture(pointerId); } catch (_) {}
+    });
+
+    cardStack.addEventListener('pointermove', (e) => {
+      if (!dragging || e.pointerId !== pointerId) return;
+      const now = performance.now();
+      const dt = Math.max(1, now - lastT);
+      velY = ((e.clientX - lastX) / dt) * 0.22;
+      velX = (-(e.clientY - lastY) / dt) * 0.14;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      lastT = now;
+      setDrag(
+        startDragX - (e.clientY - startY) * 0.14,
+        startDragY + (e.clientX - startX) * 0.22
+      );
+    }, { passive: true });
+
+    function endDrag(e) {
+      if (!dragging || (e && e.pointerId !== pointerId)) return;
+      dragging = false;
+      cardStack.classList.remove('is-dragging');
+      const moved = Math.hypot(lastX - startX, lastY - startY);
+      if (moved > 8) suppressArtClickUntil = performance.now() + 350;
+      runInertia();
+    }
+    cardStack.addEventListener('pointerup', endDrag);
+    cardStack.addEventListener('pointercancel', endDrag);
+    cardStack.addEventListener('dblclick', () => {
+      stopInertia();
+      resetDrag();
+      resetTilt();
+    });
+  })();
+
   /* ======================================================================
      9. DOCK ACTIONS, IMAGE DRAWER & LIGHTBOX
      ====================================================================== */
@@ -1000,6 +1145,8 @@
     }
     currentCardIdx = next;
     hasExplicitCard = true;
+    manualDesign = null;
+    resetDrag();
     writeUrlState();
     resolveSlot(currentCardIdx, false);
     schedulePreloadRemaining();
@@ -1011,6 +1158,15 @@
   });
 
   btnShare.addEventListener('click', shareCard);
+
+  document.getElementById('btnDesign').addEventListener('click', () => {
+    const idx = DESIGN_ORDER.findIndex((d) => d.design === currentDesign);
+    manualDesign = DESIGN_ORDER[(idx + 1) % DESIGN_ORDER.length].design;
+    applyDesign();
+    writeUrlState();
+    const meta = DESIGN_ORDER.find((d) => d.design === manualDesign);
+    showToast(`已切換設計 ${meta.label}，換一張時會自動配回插畫色調。`);
+  });
 
   function closeMoreMenu() {
     moreMenu.hidden = true;
@@ -1283,6 +1439,7 @@
   });
 
   cardArtImg.addEventListener('click', () => {
+    if (performance.now() < suppressArtClickUntil) return;
     if (!cardArtImg.src || cardArtImg.classList.contains('is-hidden')) return;
     lightboxImg.src = cardArtImg.src;
     openModal(lightbox, document.getElementById('lightboxClose'));
@@ -1316,6 +1473,7 @@
 
   const initialName = readUrlName();
   const initialCard = readUrlCard();
+  manualDesign = readUrlDesign();
   if (initialCard >= 0) {
     currentCardIdx = initialCard;
     hasExplicitCard = true;
@@ -1323,6 +1481,7 @@
     currentCardIdx = cardIndexForName(initialName);
   }
 
+  applyDesign();
   if (initialName) {
     recipientName = initialName;
     hasRecipientName = true;
