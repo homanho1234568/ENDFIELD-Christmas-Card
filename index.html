@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>領取你的聖誕卡 // ENDFIELD · 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600;1,700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-stage="input">
+  <!-- SVG Cotton Paper Grain Filter -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+    <defs>
+      <filter id="cottonNoise" x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.76" numOctaves="3" stitchTiles="stitch" result="n" />
+        <feColorMatrix type="matrix" values="
+          0 0 0 0 0.56
+          0 0 0 0 0.48
+          0 0 0 0 0.34
+          0 0 0 0.22 0" in="n" />
+      </filter>
+    </defs>
+  </svg>
+
+  <div class="global-bg" aria-hidden="true"></div>
+  <div class="bg-contours" id="bgContours" aria-hidden="true"></div>
+  <div class="ef-grid-overlay" aria-hidden="true"></div>
+  <canvas id="ambientCanvas" aria-hidden="true"></canvas>
+  <canvas id="burstCanvas" aria-hidden="true"></canvas>
+
+  <!-- ========================================================================
+       STAGE 1: MINIMAL ENDFIELD NAME INPUT
+       ======================================================================== -->
+  <main id="pageName" class="stage is-active" aria-label="領取你的聖誕卡">
+    <div class="ef-panel">
+      <div class="ef-hazard"></div>
+      <div class="ef-panel-inner">
+        <span class="ef-reticle tl"></span>
+        <span class="ef-reticle tr"></span>
+        <span class="ef-reticle bl"></span>
+        <span class="ef-reticle br"></span>
+        <h1 class="ef-title">領取你的聖誕卡</h1>
+        <form id="nameForm" novalidate>
+          <div class="ef-input-wrap" id="nameWrap">
+            <label class="ef-label" for="nameInput">你的名字：</label>
+            <input id="nameInput" type="text" maxlength="24" autocomplete="name" placeholder="輸入名字…" />
+          </div>
+          <button class="ef-submit" id="btnSubmitName" type="submit">確認</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       STAGE 2: REALISTIC 3:2 COTTON ENVELOPE
+       ======================================================================== -->
+  <section id="envStage" class="stage" aria-label="拆開聖誕信封">
+    <div class="envelope-wrap" id="envelopeWrap">
+      <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="點擊火漆封蠟拆開信封">
+        <div class="env-back"></div>
+        <div class="env-card-slip" id="envCardSlip">
+          <div class="cotton-grain"></div>
+          <div class="contour-layer" id="slipContours"></div>
+          <div class="env-slip-title">Merry Christmas</div>
+          <div class="env-slip-sub">TALOS-II // 2026.12</div>
+        </div>
+        <div class="env-pocket">
+          <div class="env-fold-left"></div>
+          <div class="env-fold-right"></div>
+          <div class="env-fold-bottom"></div>
+          <div class="cotton-grain"></div>
+          <div class="contour-layer" id="envContours"></div>
+        </div>
+        <div class="env-address">
+          <div class="env-address-label">WINTER DISPATCH // DEC 2026</div>
+          <div class="env-address-name" id="envToName">TO: 指揮官</div>
+        </div>
+        <div class="env-flap" id="envFlap">
+          <div class="env-flap-outer"><div class="cotton-grain"></div></div>
+          <div class="env-flap-inner"><div class="contour-layer" id="linerContours"></div></div>
+        </div>
+        <button class="wax-seal" id="waxSeal" type="button" aria-label="火漆封蠟">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1" />
+            <polygon points="12,7 17,12 12,17 7,12" fill="currentColor" fill-opacity="0.22" />
+          </svg>
+        </button>
+      </div>
+      <div class="env-hint">點擊火漆封蠟拆開信封</div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       STAGE 3: 3D INVERTED-RESTING 2-PAGE VERTICAL LANDSCAPE CARD
+       ======================================================================== -->
+  <section id="cardStage" class="stage" aria-label="3D 橫向雙頁聖誕賀卡">
+    <div id="cardScroll">
+      <div id="cardPerspective">
+        <div class="shock-ring ring-1" id="shockRing1"></div>
+        <div class="shock-ring ring-2" id="shockRing2"></div>
+
+        <div id="cardStack" class="is-closed">
+          <!-- STATIONARY BOTTOM PAGE (BLESSING & SIGNATURE, FLAT 0deg) -->
+          <div class="sheet-bottom" id="sheetBottom">
+            <div class="bottom-cast-shadow"></div>
+            <div class="sheet-inner-clip">
+              <div class="cotton-grain"></div>
+              <div class="contour-layer" id="botContours"></div>
+              <div class="gold-frame"></div>
+              <span class="card-reticle tl"></span>
+              <span class="card-reticle tr"></span>
+              <span class="card-reticle bl"></span>
+              <span class="card-reticle br"></span>
+              <div class="foil-sheen" id="botSheen"></div>
+
+              <div class="bot-header">
+                <span class="bot-merry">Merry Christmas</span>
+                <span class="bot-recipient-tag" id="botRecipient">TO // 指揮官</span>
+              </div>
+
+              <div class="bot-blessing" id="botBlessing"></div>
+
+              <div class="bot-footer">
+                <div class="bot-stamp">ENDFIELD // 2026.12<br />WINTER EDITION</div>
+                <div class="me-plaque" id="mePlaque" aria-label="Me 手寫簽名">
+                  <svg viewBox="0 0 260 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Me">
+                    <g class="me-sig-group">
+                      <path d="M 48 206 L 108 18" fill="none" stroke="#F6CBD7" stroke-width="11" stroke-linecap="round" />
+                      <path d="M 60 80 L 82 72" fill="none" stroke="#F6CBD7" stroke-width="8.5" stroke-linecap="round" />
+                      <path d="M 76 78 C 86 126, 94 168, 108 168 C 124 168, 140 102, 154 86 C 160 82, 156 124, 144 178" fill="none" stroke="#F6CBD7" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+                      <path d="M 164 176 C 180 162, 210 138, 206 126 C 202 114, 182 126, 174 158 C 168 176, 204 170, 242 150" fill="none" stroke="#F6CBD7" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+                    </g>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- HINGED TOP LID: rotateX(0deg) = OPEN (UPRIGHT), rotateX(-180deg) = CLOSED -->
+          <div class="lid-hinge" id="lidHinge">
+            <div class="lid-face lid-front" id="cardCover" role="button" tabindex="0" aria-label="點擊展開賀卡">
+              <div class="sheet-inner-clip cover-layout">
+                <div class="cotton-grain"></div>
+                <div class="contour-layer" id="coverContours"></div>
+                <div class="gold-frame"></div>
+                <span class="card-reticle tl"></span>
+                <span class="card-reticle tr"></span>
+                <span class="card-reticle bl"></span>
+                <span class="card-reticle br"></span>
+                <div class="foil-sheen" id="coverSheen"></div>
+
+                <div class="cover-top-tag">TALOS-II // SECTOR 04 // 2026.12</div>
+                <div>
+                  <div class="cover-title">Merry Christmas</div>
+                  <div class="cover-sub" id="coverSub">TO // 指揮官</div>
+                </div>
+                <div class="cover-seal-btn">點擊展開</div>
+              </div>
+            </div>
+
+            <div class="lid-face lid-back" id="pageTop">
+              <div class="sheet-inner-clip top-layout">
+                <div class="cotton-grain"></div>
+                <div class="contour-layer" id="topContours"></div>
+                <div class="gold-frame"></div>
+                <span class="card-reticle tl"></span>
+                <span class="card-reticle tr"></span>
+                <span class="card-reticle bl"></span>
+                <span class="card-reticle br"></span>
+                <div class="foil-sheen" id="topSheen"></div>
+
+                <div class="top-meta-row">
+                  <span><span class="ef-yellow-pip"></span>TALOS-II // SECTOR 04</span>
+                  <span id="cardCode">EF-XMAS-01</span>
+                </div>
+
+                <div class="art-mat">
+                  <img id="cardArtImg" alt="終末地聖誕插畫" referrerpolicy="no-referrer" decoding="async" class="is-hidden" />
+                  <div class="art-loading" id="artLoading">
+                    <span id="artLoadingText">SIGNAL DECODING // E0xfif9</span>
+                    <div class="scan-bar"></div>
+                  </div>
+                  <div class="art-error" id="artError">
+                    <div class="art-error-code" id="artErrorCode">meee.com.tw/E0xfif9</div>
+                    <div class="art-error-msg">外部圖床直鏈暫時無法載入</div>
+                    <div class="art-error-actions">
+                      <button class="mini-btn" id="btnRetryImg" type="button">重試載入</button>
+                      <button class="mini-btn secondary" id="btnOpenManager" type="button">圖片管理 / 本機匯入</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="top-meta-row" style="opacity:0.64;">
+                  <span>WINTER ARCHIVE</span>
+                  <span>12.25</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="bottom-dock" id="bottomDock" aria-label="賀卡操作列">
+      <button class="dock-btn is-active" id="btnTop" type="button">▲ 上頁</button>
+      <button class="dock-btn" id="btnBot" type="button">▼ 下頁</button>
+      <button class="dock-btn" id="btnShuffle" type="button">換一張</button>
+      <button class="dock-btn" id="btnReplay" type="button">重播開卡</button>
+      <button class="dock-btn" id="btnImgSrc" type="button">圖片源<span class="dock-alert-dot"></span></button>
+      <button class="dock-btn" id="btnSound" type="button">音效開</button>
+      <button class="dock-btn" id="btnRename" type="button">重填名字</button>
+    </nav>
+  </section>
+
+  <!-- Image Diagnostic & Local Upload Drawer -->
+  <div class="drawer-backdrop" id="imgDrawer" role="dialog" aria-modal="true" aria-label="圖片管理與本機匯入">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <span class="drawer-title">圖片源診斷 / 本機匯入</span>
+        <button class="mini-btn secondary" id="btnCloseDrawer" type="button">關閉</button>
+      </div>
+      <div id="slotList"></div>
+      <button class="mini-btn secondary" id="btnResetAllImgs" type="button" style="width:100%;margin-top:6px;">重置所有本機覆蓋並重新探測</button>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="放大檢視插畫">
+    <div class="lightbox-box">
+      <button class="lightbox-close" id="lightboxClose" type="button" aria-label="關閉">×</button>
+      <img id="lightboxImg" alt="放大插畫" referrerpolicy="no-referrer" decoding="async" />
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
