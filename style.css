@@ -2753,3 +2753,6 @@ body:has(#cardStack.is-open) .gyro-early-btn { display: none; }
 #cardStack.is-back .card-edge { display: none !important; }
 #cardStack.is-closed .card-spin-back { inset: auto 0 0 0; height: var(--sheet-h); }
 .envelope.is-back .env-spin-back { inset: 0; }
+
+.spin-back.has-art { background-size: contain; background-repeat: no-repeat; background-position: center; }
+.spin-back.has-art span, .spin-back.has-art small { display: none; }
