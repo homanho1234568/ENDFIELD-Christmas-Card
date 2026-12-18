@@ -277,7 +277,7 @@
     if (!artScriptPromises[idx]) {
       artScriptPromises[idx] = new Promise((resolve) => {
         const sc = document.createElement('script');
-        sc.src = `art-${idx + 1}.js?v=20261218i`;
+        sc.src = `art-${idx + 1}.js?v=20261218j`;
         sc.onload = () => resolve((window.EF_ART || {})[idx] || '');
         sc.onerror = () => resolve('');
         document.head.appendChild(sc);
@@ -1335,6 +1335,20 @@
     btnSound.textContent = soundOn ? '音效：開' : '音效：關';
     btnSound.setAttribute('aria-pressed', String(soundOn));
     if (soundOn) playConfirmSound();
+  });
+
+  let musicOn = true;
+  document.getElementById('btnMusic').addEventListener('click', (e) => {
+    musicOn = !musicOn;
+    e.currentTarget.textContent = musicOn ? '音樂：開' : '音樂：關';
+    e.currentTarget.setAttribute('aria-pressed', String(musicOn));
+    if (musicOn) startMusic(); else stopMusic();
+  });
+  document.getElementById('btnCloseCard').addEventListener('click', () => {
+    closeMoreMenu();
+    stopMusic();
+    resetCardClosed();
+    showToast('聖誕卡已合上，㩒封面可以再展開。');
   });
 
   btnRename.addEventListener('click', () => {

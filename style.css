@@ -2741,3 +2741,8 @@ body[data-design="c"] .cover-deco { color: #F5E9D2; }
 .envelope.is-back .spin-back, #cardStack.is-back .spin-back { display: flex; visibility: visible; }
 .gyro-early-btn { margin-top: 12px; padding: 9px 18px; background: #161616; color: #FFF7E8; border: none; font-family: var(--font-wide); font-weight: 700; letter-spacing: 0.12em; cursor: pointer; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%); }
 body:has(#cardStack.is-open) .gyro-early-btn { display: none; }
+
+/* More menu: fixed above dock, never clipped */
+.bottom-dock { z-index: 90; pointer-events: auto; }
+.more-menu { position: fixed; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 200; max-height: 70dvh; overflow-y: auto; }
+.more-menu[hidden] { display: none !important; }
