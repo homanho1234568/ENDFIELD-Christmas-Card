@@ -277,7 +277,7 @@
     if (!artScriptPromises[idx]) {
       artScriptPromises[idx] = new Promise((resolve) => {
         const sc = document.createElement('script');
-        sc.src = `art-${idx + 1}.js?v=20261218g`;
+        sc.src = `art-${idx + 1}.js?v=20261218h`;
         sc.onload = () => resolve((window.EF_ART || {})[idx] || '');
         sc.onerror = () => resolve('');
         document.head.appendChild(sc);
@@ -712,7 +712,7 @@
   let isEnvelopeBusy = false;
   const custom = {
     from: '', title: '', body: '', font: 'classic', ink: '',
-    fx: ['snow'], music: 'piano', wax: '', seal: '', trick: '', unlock: ''
+    fx: ['snow'], music: 'piano', wax: '', seal: '', trick: '', unlock: '', photoId: '', voiceId: ''
   };
 
   const pageName = document.getElementById('pageName');
@@ -1658,6 +1658,8 @@
     if (custom.seal) payload.s = custom.seal;
     if (custom.trick) payload.tr = custom.trick;
     if (custom.unlock) payload.u = custom.unlock;
+    if (custom.photoId) payload.p = custom.photoId;
+    if (custom.voiceId) payload.v = custom.voiceId;
     if (!Object.keys(payload).length) return '';
     try {
       return btoa(unescape(encodeURIComponent(JSON.stringify(payload))))
@@ -1681,6 +1683,8 @@
       if (p.s) custom.seal = String(p.s).slice(0, 2);
       if (p.tr) custom.trick = p.tr;
       if (p.u) custom.unlock = p.u;
+      if (p.p) custom.photoId = String(p.p).slice(0, 32);
+      if (p.v) custom.voiceId = String(p.v).slice(0, 32);
     } catch (_) {}
   }
 
@@ -1934,7 +1938,38 @@
     openShareModal();
   });
 
-  /* Photo polaroid (local only) */
+  const MEDIA_API = 'https://endfield-card-media.homanho234.workers.dev';
+  async function uploadMedia(type, dataUrl) {
+    try {
+      const r = await fetch(`${MEDIA_API}/upload`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type, data: dataUrl })
+      });
+      if (!r.ok) return '';
+      const j = await r.json();
+      return j.id || '';
+    } catch (_) { return ''; }
+  }
+  async function fetchMedia(id) {
+    try {
+      const r = await fetch(`${MEDIA_API}/m/${encodeURIComponent(id)}`);
+      if (!r.ok) return '';
+      const j = await r.json();
+      return j.data || '';
+    } catch (_) { return ''; }
+  }
+  async function restoreSharedMedia() {
+    if (custom.photoId) {
+      const data = await fetchMedia(custom.photoId);
+      if (data) { $('polaroidImg').src = data; $('polaroid').hidden = false; }
+    }
+    if (custom.voiceId) {
+      const data = await fetchMedia(custom.voiceId);
+      if (data) { $('voiceAudio').src = data; $('voiceBar').hidden = false; }
+    }
+  }
+
+  /* Photo polaroid (shared via cloud media) */
   function restorePhoto() {
     try {
       const data = localStorage.getItem('ef_xmas_photo');
@@ -1961,7 +1996,11 @@
         $('polaroidImg').src = data;
         $('polaroid').hidden = false;
         try { localStorage.setItem('ef_xmas_photo', data); } catch (_) {}
-        showToast('相片已貼上內頁拍立得。');
+        showToast('相片已貼上，上載緊去分享連結…');
+        uploadMedia('photo', data).then((id) => {
+          if (id) { custom.photoId = id; writeUrlState(); showToast('相片已加入分享連結，收件人睇得到。'); }
+          else showToast('相片上載失敗，只會喺呢部機顯示。');
+        });
       };
       img.src = reader.result;
     };
@@ -1970,6 +2009,7 @@
   $('btnRemovePhoto').addEventListener('click', () => {
     $('polaroid').hidden = true;
     $('polaroidImg').removeAttribute('src');
+    custom.photoId = '';
     try { localStorage.removeItem('ef_xmas_photo'); } catch (_) {}
   });
 
@@ -1994,6 +2034,12 @@
         const blob = new Blob(recordChunks, { type: recorder.mimeType || 'audio/webm' });
         $('voiceAudio').src = URL.createObjectURL(blob);
         $('voiceBar').hidden = false;
+        const vr = new FileReader();
+        vr.onload = () => uploadMedia('voice', vr.result).then((id) => {
+          if (id) { custom.voiceId = id; writeUrlState(); showToast('語音已加入分享連結，收件人聽得到。'); }
+          else showToast('語音上載失敗，只會喺呢部機播放。');
+        });
+        vr.readAsDataURL(blob);
         $('btnRecord').textContent = '● 重新錄音';
         $('recordNote').textContent = '已錄製，內頁可播放';
       };
@@ -2211,6 +2257,7 @@
   }
 
   decodeCustomFromUrl();
+  restoreSharedMedia();
   applyDesign();
   applyCustom();
   restorePhoto();
