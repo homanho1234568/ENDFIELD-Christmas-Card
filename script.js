@@ -277,7 +277,7 @@
     if (!artScriptPromises[idx]) {
       artScriptPromises[idx] = new Promise((resolve) => {
         const sc = document.createElement('script');
-        sc.src = `art-${idx + 1}.js?v=20261218m`;
+        sc.src = `art-${idx + 1}.js?v=20261218n`;
         sc.onload = () => resolve((window.EF_ART || {})[idx] || '');
         sc.onerror = () => resolve('');
         document.head.appendChild(sc);
@@ -958,7 +958,7 @@
       }
       cardArtImg.classList.remove('is-hidden');
       applyStickerArt(st.url);
-      document.querySelectorAll('.spin-back').forEach((el) => {
+      document.querySelectorAll('.env-spin-back, .back-cover').forEach((el) => {
         el.style.backgroundImage = `url("${st.url}")`;
         el.classList.add('has-art');
       });
