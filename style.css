@@ -2746,3 +2746,10 @@ body:has(#cardStack.is-open) .gyro-early-btn { display: none; }
 .bottom-dock { z-index: 90; pointer-events: auto; }
 .more-menu { position: fixed; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 200; max-height: 70dvh; overflow-y: auto; }
 .more-menu[hidden] { display: none !important; }
+
+/* Spin fixes: no stray edge strips, back panel matches visible sheet */
+.card-edge { display: none; }
+#cardStack.is-open .card-edge { display: block; }
+#cardStack.is-back .card-edge { display: none !important; }
+#cardStack.is-closed .card-spin-back { inset: auto 0 0 0; height: var(--sheet-h); }
+.envelope.is-back .env-spin-back { inset: 0; }
