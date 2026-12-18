@@ -2775,3 +2775,6 @@ body:has(#cardStack.is-open) .gyro-early-btn { display: none; }
 .card-spin-back .back-half { flex: none; height: var(--sheet-h); }
 .env-spin-back { background: var(--paper-env, #F6E7D2) !important; background-image: none !important; }
 .env-spin-back span, .env-spin-back small { display: block !important; }
+
+.envelope.is-opening-env .env-spin-back { display: none !important; }
+.env-flap, .env-flap-outer, .env-flap-inner { backface-visibility: hidden; -webkit-backface-visibility: hidden; }

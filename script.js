@@ -277,7 +277,7 @@
     if (!artScriptPromises[idx]) {
       artScriptPromises[idx] = new Promise((resolve) => {
         const sc = document.createElement('script');
-        sc.src = `art-${idx + 1}.js?v=20261218p`;
+        sc.src = `art-${idx + 1}.js?v=20261218q`;
         sc.onload = () => resolve((window.EF_ART || {})[idx] || '');
         sc.onerror = () => resolve('');
         document.head.appendChild(sc);
@@ -1037,6 +1037,8 @@
     }
     if (isEnvelopeBusy) return;
     isEnvelopeBusy = true;
+    envelope.classList.add('is-opening-env');
+    resetDrag();
     playUnsealSound();
     waxSeal.classList.add('is-pressed');
     setTimeout(() => {
