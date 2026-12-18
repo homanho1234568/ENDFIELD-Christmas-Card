@@ -277,7 +277,7 @@
     if (!artScriptPromises[idx]) {
       artScriptPromises[idx] = new Promise((resolve) => {
         const sc = document.createElement('script');
-        sc.src = `art-${idx + 1}.js?v=20261218k`;
+        sc.src = `art-${idx + 1}.js?v=20261218l`;
         sc.onload = () => resolve((window.EF_ART || {})[idx] || '');
         sc.onerror = () => resolve('');
         document.head.appendChild(sc);
@@ -1143,6 +1143,7 @@
   }
 
   cardCover.addEventListener('click', openCard3D);
+  cardStack.addEventListener('click', () => { if (!isCardOpen) openCard3D(); });
   btnOpenCard.addEventListener('click', (e) => {
     e.stopPropagation();
     openCard3D();
