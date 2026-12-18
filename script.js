@@ -277,7 +277,7 @@
     if (!artScriptPromises[idx]) {
       artScriptPromises[idx] = new Promise((resolve) => {
         const sc = document.createElement('script');
-        sc.src = `art-${idx + 1}.js?v=20261218r`;
+        sc.src = `art-${idx + 1}.js?v=20261218s`;
         sc.onload = () => resolve((window.EF_ART || {})[idx] || '');
         sc.onerror = () => resolve('');
         document.head.appendChild(sc);
@@ -1024,7 +1024,7 @@
   function resetEnvelope() {
     isEnvelopeBusy = false;
     envelopeWrap.classList.remove('is-leaving');
-    waxSeal.classList.remove('is-pressed', 'is-popped');
+    waxSeal.classList.remove('is-pressed', 'is-popped', 'is-torn-hidden');
     envFlap.classList.remove('is-open', 'is-behind');
     envCardSlip.classList.remove('is-gliding');
   }
