@@ -2722,3 +2722,6 @@ body[data-design="c"] .cover-deco { color: #F5E9D2; }
   padding: 0 !important;
   transform: none !important;
 }
+
+.sticker-stage { justify-content: space-between; padding: 4px 14px 0; }
+.sticker-stage .sticker { width: 31%; height: auto; max-height: 96%; aspect-ratio: 0.54; flex: 0 0 31%; filter: none; }
