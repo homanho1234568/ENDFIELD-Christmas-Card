@@ -271,6 +271,21 @@
     return st.promise;
   }
 
+  const artScriptPromises = {};
+  function loadBundledArt(idx) {
+    if (window.EF_ART && window.EF_ART[idx]) return Promise.resolve(window.EF_ART[idx]);
+    if (!artScriptPromises[idx]) {
+      artScriptPromises[idx] = new Promise((resolve) => {
+        const sc = document.createElement('script');
+        sc.src = `art-${idx + 1}.js?v=20261218e`;
+        sc.onload = () => resolve((window.EF_ART || {})[idx] || '');
+        sc.onerror = () => resolve('');
+        document.head.appendChild(sc);
+      });
+    }
+    return artScriptPromises[idx];
+  }
+
   async function resolveSlotInternal(idx, skipLocal = false) {
     slotStates[idx].status = 'probing';
     slotStates[idx].url = '';
@@ -286,6 +301,15 @@
         updateDockWarn();
         renderDrawerSlots();
         return saved;
+      }
+      const bundled = await loadBundledArt(idx);
+      if (bundled) {
+        slotStates[idx].status = 'local';
+        slotStates[idx].url = bundled;
+        updateImgUIIfCurrent(idx);
+        updateDockWarn();
+        renderDrawerSlots();
+        return bundled;
       }
       // A URL that worked last visit is tried before guessing extensions again.
       const cached = getCachedImgUrl(CARDS[idx].id);
