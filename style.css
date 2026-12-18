@@ -2728,3 +2728,16 @@ body[data-design="c"] .cover-deco { color: #F5E9D2; }
 
 /* Stronger grey-text contrast */
 .top-design-title, .top-fields { opacity: 1; color: var(--ink); }
+
+/* 360 spin: envelope + cover + opened card, back faces, gyro early buttons */
+.page-open-btn { display: none !important; }
+.envelope { transform: rotateX(calc(var(--tilt-x, 0deg) + var(--drag-x))) rotateY(calc(var(--tilt-y, 0deg) + var(--drag-y))); transform-style: preserve-3d; touch-action: pan-y; cursor: grab; }
+.envelope:hover { transform: rotateX(calc(var(--tilt-x, 0deg) + var(--drag-x))) rotateY(calc(var(--tilt-y, 0deg) + var(--drag-y))); }
+#cardStack { touch-action: pan-y; cursor: grab; }
+.spin-back { position: absolute; inset: 0; z-index: 30; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: var(--paper-env, #F6E7D2); color: var(--ink, #1C1C1C); font-family: var(--font-wide); letter-spacing: 0.22em; transform: rotateY(180deg); pointer-events: none; }
+.spin-back span { font-weight: 800; font-size: clamp(14px, 3vw, 22px); }
+.spin-back small { opacity: 0.75; letter-spacing: 0.3em; }
+.envelope.is-back > *:not(.spin-back), #cardStack.is-back > *:not(.spin-back) { visibility: hidden; }
+.envelope.is-back .spin-back, #cardStack.is-back .spin-back { display: flex; visibility: visible; }
+.gyro-early-btn { margin-top: 12px; padding: 9px 18px; background: #161616; color: #FFF7E8; border: none; font-family: var(--font-wide); font-weight: 700; letter-spacing: 0.12em; cursor: pointer; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%); }
+body:has(#cardStack.is-open) .gyro-early-btn { display: none; }

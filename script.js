@@ -277,7 +277,7 @@
     if (!artScriptPromises[idx]) {
       artScriptPromises[idx] = new Promise((resolve) => {
         const sc = document.createElement('script');
-        sc.src = `art-${idx + 1}.js?v=20261218h`;
+        sc.src = `art-${idx + 1}.js?v=20261218i`;
         sc.onload = () => resolve((window.EF_ART || {})[idx] || '');
         sc.onerror = () => resolve('');
         document.head.appendChild(sc);
@@ -1026,6 +1026,7 @@
   }
 
   function openEnvelope() {
+    if (performance.now() < suppressArtClickUntil) return;
     if (custom.unlock && Date.now() < new Date(custom.unlock).getTime()) {
       showToast('時光倒數鎖未到時間，信封仲封住。');
       return;
@@ -1058,8 +1059,8 @@
   envelope.addEventListener('click', openEnvelope);
 
   function resetTilt() {
-    cardStack.style.setProperty('--tilt-x', '0deg');
-    cardStack.style.setProperty('--tilt-y', '0deg');
+    document.documentElement.style.setProperty('--tilt-x', '0deg');
+    document.documentElement.style.setProperty('--tilt-y', '0deg');
     cardStack.style.setProperty('--glare-opacity', '0');
   }
 
@@ -1067,14 +1068,18 @@
   let dragY = 0;
   let suppressArtClickUntil = 0;
   function setDrag(x, y) {
-    dragX = Math.max(-20, Math.min(20, x));
-    dragY = Math.max(-42, Math.min(42, y));
-    cardStack.style.setProperty('--drag-x', `${dragX.toFixed(2)}deg`);
-    cardStack.style.setProperty('--drag-y', `${dragY.toFixed(2)}deg`);
-    cardStack.style.setProperty('--edge-opacity', String(Math.min(1, Math.abs(dragY) / 22)));
-    cardStack.style.setProperty('--glare-x', `${50 + dragY * 1.1}%`);
+    dragX = Math.max(-35, Math.min(35, x));
+    dragY = y;
+    document.documentElement.style.setProperty('--drag-x', `${dragX.toFixed(2)}deg`);
+    document.documentElement.style.setProperty('--drag-y', `${dragY.toFixed(2)}deg`);
+    const norm = ((dragY % 360) + 360) % 360;
+    const isBack = norm > 90 && norm < 270;
+    cardStack.classList.toggle('is-back', isBack);
+    envelope.classList.toggle('is-back', isBack);
+    cardStack.style.setProperty('--edge-opacity', String(Math.min(1, Math.abs(Math.sin(dragY * Math.PI / 180)))));
+    cardStack.style.setProperty('--glare-x', `${50 + Math.sin(dragY * Math.PI / 180) * 40}%`);
     cardStack.style.setProperty('--glare-y', `${50 - dragX * 1.4}%`);
-    cardStack.style.setProperty('--glare-opacity', Math.abs(dragY) > 2 || Math.abs(dragX) > 2 ? '1' : '0');
+    cardStack.style.setProperty('--glare-opacity', Math.abs(Math.sin(dragY * Math.PI / 180)) > 0.05 || Math.abs(dragX) > 2 ? '1' : '0');
   }
   function resetDrag() {
     setDrag(0, 0);
@@ -1082,6 +1087,7 @@
 
   function resetCardClosed() {
     resetTilt();
+    resetDrag();
     isCardOpen = false;
     isAnimating = false;
     cardStack.classList.remove('is-dipping', 'is-opening', 'is-open');
@@ -1098,6 +1104,7 @@
   }
 
   function openCard3D() {
+    if (performance.now() < suppressArtClickUntil) return;
     if (isCardOpen || isAnimating) return;
     isAnimating = true;
     pauseSnow = true;
@@ -1148,7 +1155,7 @@
     let tiltRaf = null;
     let lastPointer = null;
     cardStage.addEventListener('pointermove', (e) => {
-      if (!isCardOpen || (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen')) return;
+      if ((e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen')) return;
       lastPointer = { x: e.clientX, y: e.clientY };
       if (tiltRaf !== null) return;
       tiltRaf = requestAnimationFrame(() => {
@@ -1157,8 +1164,8 @@
         const rect = cardStack.getBoundingClientRect();
         const rx = Math.max(-0.5, Math.min(0.5, (lastPointer.x - rect.left) / rect.width - 0.5));
         const ry = Math.max(-0.5, Math.min(0.5, (lastPointer.y - rect.top) / rect.height - 0.5));
-        cardStack.style.setProperty('--tilt-y', `${(rx * 7).toFixed(2)}deg`);
-        cardStack.style.setProperty('--tilt-x', `${(-ry * 5).toFixed(2)}deg`);
+        document.documentElement.style.setProperty('--tilt-y', `${(rx * 7).toFixed(2)}deg`);
+        document.documentElement.style.setProperty('--tilt-x', `${(-ry * 5).toFixed(2)}deg`);
         cardStack.style.setProperty('--glare-x', `${((rx + 0.5) * 100).toFixed(1)}%`);
         cardStack.style.setProperty('--glare-y', `${((ry + 0.5) * 100).toFixed(1)}%`);
         cardStack.style.setProperty('--glare-opacity', '1');
@@ -1203,8 +1210,8 @@
       inertiaRaf = requestAnimationFrame(step);
     }
 
-    cardStack.addEventListener('pointerdown', (e) => {
-      if (!isCardOpen) return;
+    const dragTargets = [cardStack, envelope];
+    dragTargets.forEach((target) => target.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       stopInertia();
       dragging = true;
@@ -1216,11 +1223,11 @@
       lastT = performance.now();
       velX = 0;
       velY = 0;
-      cardStack.classList.add('is-dragging');
-      try { cardStack.setPointerCapture(pointerId); } catch (_) {}
-    });
+      target.classList.add('is-dragging');
+      try { target.setPointerCapture(pointerId); } catch (_) {}
+    }));
 
-    cardStack.addEventListener('pointermove', (e) => {
+    dragTargets.forEach((target) => target.addEventListener('pointermove', (e) => {
       if (!dragging || e.pointerId !== pointerId) return;
       const now = performance.now();
       const dt = Math.max(1, now - lastT);
@@ -1233,23 +1240,22 @@
         startDragX - (e.clientY - startY) * 0.14,
         startDragY + (e.clientX - startX) * 0.22
       );
-    }, { passive: true });
+    }, { passive: true }));
 
     function endDrag(e) {
       if (!dragging || (e && e.pointerId !== pointerId)) return;
       dragging = false;
-      cardStack.classList.remove('is-dragging');
+      dragTargets.forEach((t) => t.classList.remove('is-dragging'));
       const moved = Math.hypot(lastX - startX, lastY - startY);
       if (moved > 8) suppressArtClickUntil = performance.now() + 350;
       runInertia();
     }
-    cardStack.addEventListener('pointerup', endDrag);
-    cardStack.addEventListener('pointercancel', endDrag);
-    cardStack.addEventListener('dblclick', () => {
+    dragTargets.forEach((t) => { t.addEventListener('pointerup', endDrag); t.addEventListener('pointercancel', endDrag); });
+    dragTargets.forEach((t) => t.addEventListener('dblclick', () => {
       stopInertia();
       resetDrag();
       resetTilt();
-    });
+    }));
   })();
 
   /* ======================================================================
@@ -1712,7 +1718,7 @@
     const target = custom.unlock ? new Date(custom.unlock).getTime() : 0;
     if (!target || Date.now() >= target) {
       box.hidden = true;
-      hint.textContent = '點擊火漆封蠟拆開信封';
+      hint.textContent = '點擊火漆拆封 · 滑動旋轉360°';
       return;
     }
     box.hidden = false;
@@ -2198,7 +2204,7 @@
     closeMoreMenu();
     if (gyroOn) {
       gyroOn = false;
-      $('btnGyro').textContent = '體感3D';
+      $('btnGyro').textContent = '體感3D'; document.querySelectorAll('[data-gyro-proxy]').forEach((b) => { b.textContent = '體感3D'; });
       $('btnGyro').setAttribute('aria-pressed', 'false');
       resetTilt();
       return;
@@ -2209,19 +2215,20 @@
         if (res !== 'granted') { showToast('未獲體感權限。'); return; }
       }
       gyroOn = true;
-      $('btnGyro').textContent = '體感3D ✓';
+      $('btnGyro').textContent = '體感3D ✓'; document.querySelectorAll('[data-gyro-proxy]').forEach((b) => { b.textContent = '體感3D ✓'; });
       $('btnGyro').setAttribute('aria-pressed', 'true');
       showToast('體感3D 已開，傾斜手機睇卡片角度。');
     } catch (_) {
       showToast('呢部裝置唔支援體感3D。');
     }
   });
+  document.querySelectorAll('[data-gyro-proxy]').forEach((b) => b.addEventListener('click', () => $('btnGyro').click()));
   window.addEventListener('deviceorientation', (e) => {
-    if (!gyroOn || !isCardOpen || e.gamma === null) return;
+    if (!gyroOn || e.gamma === null) return;
     const ry = Math.max(-16, Math.min(16, e.gamma * 0.45));
     const rx = Math.max(-10, Math.min(10, ((e.beta || 45) - 45) * -0.3));
-    cardStack.style.setProperty('--tilt-y', `${ry.toFixed(2)}deg`);
-    cardStack.style.setProperty('--tilt-x', `${rx.toFixed(2)}deg`);
+    document.documentElement.style.setProperty('--tilt-y', `${ry.toFixed(2)}deg`);
+    document.documentElement.style.setProperty('--tilt-x', `${rx.toFixed(2)}deg`);
     cardStack.style.setProperty('--glare-opacity', '1');
   }, { passive: true });
 

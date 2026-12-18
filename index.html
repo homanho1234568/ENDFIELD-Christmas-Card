@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@50..125,100..900&family=Cormorant+Garamond:ital,wght@1,700&family=JetBrains+Mono:wght@400;700&family=Noto+Serif+TC:wght@500;700&family=Ma+Shan+Zheng&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261218h" />
+  <link rel="stylesheet" href="style.css?v=20261218i" />
 </head>
 <body data-stage="input" data-design="a" data-tint="warm">
   <div class="global-bg" aria-hidden="true"></div>
@@ -58,6 +58,7 @@
   <section id="envStage" class="stage" aria-label="拆開聖誕信封">
     <div class="envelope-wrap" id="envelopeWrap">
       <div class="envelope" id="envelope">
+        <div class="spin-back env-spin-back" aria-hidden="true"><span>▼ ARKNIGHTS:ENDFIELD</span><small>MERRY CHRISTMAS // 2026</small></div>
         <div class="env-back"></div>
         <div class="env-card-slip" id="envCardSlip">
           <div class="cotton-grain"></div>
@@ -88,7 +89,8 @@
           <span class="seal-char" id="sealChar" aria-hidden="true"></span>
         </button>
       </div>
-      <div class="env-hint" id="envHint">點擊火漆封蠟拆開信封</div>
+      <div class="env-hint" id="envHint">點擊火漆拆封 · 滑動旋轉360°</div>
+      <button class="gyro-early-btn" data-gyro-proxy type="button">體感3D</button>
       <div class="countdown-box" id="countdownBox" hidden>
         <div class="countdown-label">// 時光倒數鎖 · 時間到先可以拆封，距離拆封仲有</div>
         <div class="countdown-time" id="countdownTime">--:--:--</div>
@@ -106,6 +108,7 @@
         <div class="shock-ring ring-2" id="shockRing2"></div>
 
         <div id="cardStack" class="is-closed">
+          <div class="spin-back card-spin-back" aria-hidden="true"><span>▼ ARKNIGHTS:ENDFIELD</span><small>MERRY CHRISTMAS // 2026</small></div>
           <!-- STATIONARY BOTTOM PAGE (BLESSING & SIGNATURE, FLAT 0deg) -->
           <div class="sheet-bottom" id="sheetBottom">
             <div class="bottom-cast-shadow"></div>
@@ -243,7 +246,8 @@
           </div>
         </div>
         <div class="drag-hint" id="dragHint" aria-hidden="true">拖動卡片查看不同角度 │ 雙擊還原</div>
-        <button class="page-open-btn" id="btnOpenCard" type="button">▼ 點擊展開聖誕卡</button>
+        <button class="page-open-btn" id="btnOpenCard" type="button" hidden>▼ 點擊展開聖誕卡</button>
+        <button class="gyro-early-btn" data-gyro-proxy type="button">體感3D</button>
       </div>
     </div>
 
@@ -447,7 +451,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
-  <script src="stickers.js?v=20261218h" defer></script>
-  <script src="script.js?v=20261218h" defer></script>
+  <script src="stickers.js?v=20261218i" defer></script>
+  <script src="script.js?v=20261218i" defer></script>
 </body>
 </html>
