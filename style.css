@@ -2768,3 +2768,10 @@ body:has(#cardStack.is-open) .gyro-early-btn { display: none; }
 
 .more-menu { position: fixed !important; right: 12px; left: auto; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 300; opacity: 1; visibility: visible; pointer-events: auto; }
 .more-menu[hidden] { display: none !important; }
+
+/* Back panel flush with sheets; envelope back is plain envelope */
+#cardStack { transition: none; }
+.card-spin-back { transform: rotateY(180deg) translateZ(1px); gap: var(--spine-gap); background: transparent; }
+.card-spin-back .back-half { flex: none; height: var(--sheet-h); }
+.env-spin-back { background: var(--paper-env, #F6E7D2) !important; background-image: none !important; }
+.env-spin-back span, .env-spin-back small { display: block !important; }
