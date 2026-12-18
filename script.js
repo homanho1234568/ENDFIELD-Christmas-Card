@@ -277,7 +277,7 @@
     if (!artScriptPromises[idx]) {
       artScriptPromises[idx] = new Promise((resolve) => {
         const sc = document.createElement('script');
-        sc.src = `art-${idx + 1}.js?v=20261218n`;
+        sc.src = `art-${idx + 1}.js?v=20261218o`;
         sc.onload = () => resolve((window.EF_ART || {})[idx] || '');
         sc.onerror = () => resolve('');
         document.head.appendChild(sc);
@@ -1203,8 +1203,8 @@
     function runInertia() {
       if (prefersReducedMotion) return;
       const step = () => {
-        velY *= 0.94;
-        velX *= 0.94;
+        velY *= 0.90;
+        velX *= 0.90;
         if (Math.abs(velY) < 0.01 && Math.abs(velX) < 0.01) {
           inertiaRaf = null;
           return;
@@ -1236,7 +1236,7 @@
       if (!dragging || e.pointerId !== pointerId) return;
       const now = performance.now();
       const dt = Math.max(1, now - lastT);
-      velY = ((e.clientX - lastX) / dt) * 0.22;
+      velY = Math.max(-1.2, Math.min(1.2, ((e.clientX - lastX) / dt) * 0.22));
       velX = (-(e.clientY - lastY) / dt) * 0.14;
       lastX = e.clientX;
       lastY = e.clientY;
@@ -1308,6 +1308,7 @@
     showToast(`已切換設計 ${meta.label}，換一張時會自動配回插畫色調。`);
   });
 
+  document.body.appendChild(moreMenu);
   function closeMoreMenu() {
     moreMenu.hidden = true;
     btnMore.setAttribute('aria-expanded', 'false');

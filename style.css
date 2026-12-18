@@ -2765,3 +2765,6 @@ body:has(#cardStack.is-open) .gyro-early-btn { display: none; }
 #cardStack.is-closed .card-spin-back { height: var(--sheet-h); }
 #cardStack.is-closed .back-cover { display: none; }
 #cardStack.is-open .card-spin-back { inset: 0; height: auto; }
+
+.more-menu { position: fixed !important; right: 12px; left: auto; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 300; opacity: 1; visibility: visible; pointer-events: auto; }
+.more-menu[hidden] { display: none !important; }
