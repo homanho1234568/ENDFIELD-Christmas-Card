@@ -2791,7 +2791,7 @@ body:has(#cardStack.is-open) .gyro-early-btn { display: none; }
 /* Paper thickness: layered edges visible while spinning */
 .sheet-bottom, .lid-front, .lid-back { transform: translateZ(5px); }
 .lid-hinge { transform: rotateX(-180deg) translateZ(5px); }
-#cardStack.is-open .lid-hinge { transform: rotateX(0deg) translateZ(5px); }
+#cardStack.is-open .lid-hinge { transform: rotateX(-4deg) translateZ(5px); }
 .card-spin-back { transform: rotateY(180deg) translateZ(5px); }
 .sheet-bottom { box-shadow: 0 2px 0 #d8c9a8, 0 4px 0 #c9b891, 0 6px 0 rgba(0,0,0,0.18), 0 18px 38px rgba(0,0,0,0.5); }
 .envelope { box-shadow: 0 3px 0 #d8c9a8, 0 6px 0 #c9b891, 0 22px 44px rgba(0,0,0,0.5); }
