@@ -277,7 +277,7 @@
     if (!artScriptPromises[idx]) {
       artScriptPromises[idx] = new Promise((resolve) => {
         const sc = document.createElement('script');
-        sc.src = `art-${idx + 1}.js?v=20261218q`;
+        sc.src = `art-${idx + 1}.js?v=20261218r`;
         sc.onload = () => resolve((window.EF_ART || {})[idx] || '');
         sc.onerror = () => resolve('');
         document.head.appendChild(sc);
@@ -1041,6 +1041,18 @@
     resetDrag();
     playUnsealSound();
     waxSeal.classList.add('is-pressed');
+    ['left', 'right'].forEach((side) => {
+      const half = waxSeal.cloneNode(true);
+      half.removeAttribute('id');
+      half.classList.remove('is-pressed');
+      half.classList.add('wax-half', `wax-half--${side}`);
+      half.setAttribute('aria-hidden', 'true');
+      half.tabIndex = -1;
+      envelope.appendChild(half);
+      requestAnimationFrame(() => half.classList.add('is-torn'));
+      setTimeout(() => half.remove(), 900);
+    });
+    waxSeal.classList.add('is-torn-hidden');
     setTimeout(() => {
       waxSeal.classList.remove('is-pressed');
       waxSeal.classList.add('is-popped');
