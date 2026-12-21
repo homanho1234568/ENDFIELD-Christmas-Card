@@ -277,7 +277,7 @@
     if (!artScriptPromises[idx]) {
       artScriptPromises[idx] = new Promise((resolve) => {
         const sc = document.createElement('script');
-        sc.src = `art-${idx + 1}.js?v=20261221j`;
+        sc.src = `art-${idx + 1}.js?v=20261221k`;
         sc.onload = () => resolve((window.EF_ART || {})[idx] || '');
         sc.onerror = () => resolve('');
         document.head.appendChild(sc);
@@ -926,8 +926,6 @@
     const bb = document.querySelector('.back-bottom');
     if (bb) bb.style.backgroundImage = '';
     if (window.EF_ORIGINAL_PARTS) {
-      const eb=document.querySelector('.back-eyebrow'); if(eb) eb.innerHTML=`<img src="${window.EF_ORIGINAL_PARTS.eyebrow}" alt="ARKNIGHTS: ENDFIELD">`;
-      const ft=document.querySelector('.back-foot'); if(ft) ft.innerHTML=`<img src="${window.EF_ORIGINAL_PARTS.footer}" alt="ENDFIELD INDUSTRIES">`;
       let ct=document.querySelector('.back-contours'); if(!ct&&bb){ct=document.createElement('img');ct.className='back-contours';bb.appendChild(ct);} if(ct) ct.src=window.EF_ORIGINAL_PARTS.contours;
     }
     const bt = document.getElementById('backTree');

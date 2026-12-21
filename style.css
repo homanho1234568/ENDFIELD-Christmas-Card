@@ -2871,3 +2871,8 @@ body:has(.bottom-dock.is-visible) .gyro-early { display: none !important; }
 .back-contours { z-index: 0 !important; }
 .cover-title-wrap { z-index: 20 !important; display: block !important; }
 .cover-title { display: block !important; opacity: 1 !important; visibility: visible !important; }
+
+/* English text rendered with fonts, not images */
+.back-eyebrow { font-family: Arial,Helvetica,sans-serif; font-weight: 800; letter-spacing: 0.08em; }
+.back-foot { font-size: clamp(7px,1.6vw,10px) !important; font-family: Arial,Helvetica,sans-serif; font-weight: 800; letter-spacing: 0.22em; }
+.back-foot::before,.back-foot::after { content:''; display:inline-block; vertical-align:middle; width:22%; height:1px; background:#1C1C1C; margin:0 4%; }
