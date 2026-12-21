@@ -2846,3 +2846,5 @@ body:has(.bottom-dock.is-visible) .gyro-early { display: none !important; }
 .back-text { width: 42%; padding: 14% 0 0 6%; }
 .back-to { margin-top: 0; }
 .cover-title-wrap { display: none !important; }
+
+.cover-art { object-fit: cover !important; object-position: center !important; width: 100% !important; height: 100% !important; }

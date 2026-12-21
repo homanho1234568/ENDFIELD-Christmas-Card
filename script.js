@@ -277,7 +277,7 @@
     if (!artScriptPromises[idx]) {
       artScriptPromises[idx] = new Promise((resolve) => {
         const sc = document.createElement('script');
-        sc.src = `art-${idx + 1}.js?v=20261221e`;
+        sc.src = `art-${idx + 1}.js?v=20261221f`;
         sc.onload = () => resolve((window.EF_ART || {})[idx] || '');
         sc.onerror = () => resolve('');
         document.head.appendChild(sc);
@@ -961,7 +961,8 @@
     } else if (st.status === 'local' || st.status === 'remote') {
       artLoading.classList.add('is-hidden');
       artError.classList.remove('is-visible');
-      if (cardArtImg.src !== st.url) cardArtImg.src = st.url;
+      if (window.EF_CANVA_PAGES) { if (cardArtImg.src !== window.EF_CANVA_PAGES.front) cardArtImg.src = window.EF_CANVA_PAGES.front; }
+      else if (cardArtImg.src !== st.url) cardArtImg.src = st.url;
       if (cardArtImg.dataset.decodedSrc !== st.url) {
         cardArtImg.dataset.decodedSrc = st.url;
         if (cardArtImg.decode) cardArtImg.decode().catch(() => {});
