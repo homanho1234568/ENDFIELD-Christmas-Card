@@ -2848,3 +2848,8 @@ body:has(.bottom-dock.is-visible) .gyro-early { display: none !important; }
 .cover-title-wrap { display: none !important; }
 
 .cover-art { object-fit: cover !important; object-position: center !important; width: 100% !important; height: 100% !important; }
+
+/* Canva page ratio 559x397 exactly, no cropping */
+:root { --sheet-w: min(92vw, 660px, calc(72dvh * 1.408)); --sheet-h: calc(var(--sheet-w) * 397 / 559); }
+.back-bottom { background-size: contain !important; background-repeat: no-repeat; background-color: #F9FFF7 !important; }
+.back-text { padding-top: 11%; }
