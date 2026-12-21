@@ -2833,3 +2833,9 @@ body:has(.bottom-dock.is-visible) .gyro-early { display: none !important; }
 .back-perlica { position: absolute; left: 4%; bottom: 11%; width: 17%; z-index: 2; }
 .back-foot { bottom: 4%; font-size: clamp(7px,1.6vw,10px); letter-spacing: 0.22em; font-weight: 700; }
 .back-foot::before,.back-foot::after { content:''; display:inline-block; vertical-align:middle; width:22%; height:1px; background:#1C1C1C; margin:0 4%; }
+
+/* Front exact Canva: full art + yellow script */
+.cover-top-tag,.cover-sub,.cover-deco { display: none !important; }
+.cover-title-wrap { position: absolute; left: 0; right: 0; bottom: 3%; text-align: center; z-index: 6; }
+.cover-title { font-family: 'Segoe Script','Brush Script MT',cursive; color: #FFB300; font-size: clamp(24px,6vw,44px); font-weight: 700; text-shadow: 0 1px 0 rgba(255,255,255,0.35); letter-spacing: 0; text-transform: none; }
+.cover-title::after { content: 'ENDFIELD'; display: block; font-family: inherit; font-size: 9px; letter-spacing: 0.18em; color: #fff; margin-top: -4px; }
