@@ -2888,3 +2888,9 @@ body:has(.bottom-dock.is-visible) .gyro-early { display: none !important; }
 .back-contours { width: 16% !important; height: 47% !important; }
 .back-from { margin-top: 5%; }
 .back-text { padding-bottom: 16%; }
+
+.cover-layout .cover-title-wrap { z-index: 40 !important; bottom: 2% !important; }
+body .cover-layout .cover-title { color: #FFB800 !important; -webkit-text-fill-color: #FFB800; }
+.back-perlica { filter: brightness(0.72) contrast(1.5) !important; bottom: 13% !important; width: 19% !important; }
+.back-text { padding-top: 9% !important; }
+.back-lines { font-size: clamp(10px,2.1vw,13px) !important; line-height: 1.65 !important; }
