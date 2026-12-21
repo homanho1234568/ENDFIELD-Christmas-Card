@@ -2894,3 +2894,8 @@ body .cover-layout .cover-title { color: #FFB800 !important; -webkit-text-fill-c
 .back-perlica { filter: brightness(0.72) contrast(1.5) !important; bottom: 13% !important; width: 19% !important; }
 .back-text { padding-top: 9% !important; }
 .back-lines { font-size: clamp(10px,2.1vw,13px) !important; line-height: 1.65 !important; }
+
+.cover-layout .cover-title-wrap { bottom: 6% !important; }
+.back-lines { font-family: 'ZCOOL KuaiLe','PingFang HK',sans-serif !important; letter-spacing: 0.04em; }
+.back-perlica { left: 3% !important; bottom: 9% !important; width: 18% !important; z-index: 8 !important; opacity: 1 !important; filter: brightness(0.62) contrast(1.7) !important; }
+.back-from { position: relative; z-index: 9; background: #F9FFF7; padding-right: 6px; }
