@@ -2908,3 +2908,5 @@ body .cover-layout .cover-title { font-size: clamp(38px,9.5vw,64px) !important; 
 .back-lines { font-family: 'LXGW WenKai TC','PingFang HK',cursive !important; }
 .back-text { padding-top: 5% !important; }
 .back-from { margin-top: 3% !important; }
+
+.back-happy { left: 61.7% !important; right: auto !important; top: 65% !important; bottom: auto !important; width: 27.4%; text-align: center; transform: none !important; color: #739266 !important; font-size: clamp(18px,5.2vw,34px) !important; line-height: 1.05; }
