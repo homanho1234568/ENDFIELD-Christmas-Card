@@ -2906,3 +2906,5 @@ body .cover-layout .cover-title { color: #FFB800 !important; -webkit-text-fill-c
 body .cover-layout .cover-title { font-size: clamp(38px,9.5vw,64px) !important; line-height: 1; }
 .cover-title::after { font-family: Arial,Helvetica,sans-serif !important; font-style: italic; font-weight: 900; font-size: clamp(11px,2.6vw,16px) !important; letter-spacing: 0.06em; color: #fff !important; margin-top: 2px; }
 .back-lines { font-family: 'LXGW WenKai TC','PingFang HK',cursive !important; }
+.back-text { padding-top: 5% !important; }
+.back-from { margin-top: 3% !important; }
