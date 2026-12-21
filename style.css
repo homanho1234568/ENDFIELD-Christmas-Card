@@ -2913,3 +2913,7 @@ body .cover-layout .cover-title { font-size: clamp(38px,9.5vw,64px) !important; 
 
 body .cover-layout .cover-title { font-size: calc(var(--sheet-w) * 0.0937) !important; }
 .cover-title::after { font-size: calc(var(--sheet-w) * 0.0275) !important; color: #FFFFFF !important; font-weight: 700; font-style: italic; font-family: Arial,Helvetica,sans-serif !important; }
+
+.back-happy { top: 71% !important; }
+body .cover-layout .cover-title { font-size: calc(var(--sheet-w) * 0.068) !important; }
+.cover-title::after { color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important; }
