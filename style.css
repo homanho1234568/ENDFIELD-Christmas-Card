@@ -2918,3 +2918,7 @@ body .cover-layout .cover-title { font-size: calc(var(--sheet-w) * 0.0937) !impo
 body .cover-layout .cover-title { font-size: calc(var(--sheet-w) * 0.068) !important; }
 .cover-title::after { color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important; }
 .back-perlica { left: 35% !important; bottom: 8% !important; width: 14% !important; }
+
+/* Unified Canva shade on every cover */
+body[data-design] .cover-layout .cover-title-wrap { background: linear-gradient(to bottom, rgba(6,9,4,0) 0%, rgba(6,9,4,0.3) 100%) !important; }
+.cover-shade,.cover-fade,.art-shade { background: linear-gradient(to bottom, rgba(6,9,4,0), rgba(6,9,4,0.3)) !important; }
