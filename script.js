@@ -277,7 +277,7 @@
     if (!artScriptPromises[idx]) {
       artScriptPromises[idx] = new Promise((resolve) => {
         const sc = document.createElement('script');
-        sc.src = `art-${idx + 1}.js?v=20261221q`;
+        sc.src = `art-${idx + 1}.js?v=20261221r`;
         sc.onload = () => resolve((window.EF_ART || {})[idx] || '');
         sc.onerror = () => resolve('');
         document.head.appendChild(sc);
@@ -921,7 +921,7 @@
     document.querySelector('.bot-merry').textContent = custom.title || 'Merry Christmas';
     document.getElementById('botFrom').textContent = `FROM // ${custom.from || '管理員'}`;
     document.getElementById('backTo').textContent = `TO // ${recipientName}`;
-    document.getElementById('backFrom').textContent = `FROM // ${custom.from || '管理員'}`;
+    document.getElementById('backFrom').innerHTML = `FROM // ${custom.from || '管理員'} <span class="back-sign">Me</span>`;
     document.getElementById('backLines').innerHTML = lines.map((l) => `<p>${l}</p>`).join('');
     const bb = document.querySelector('.back-bottom');
     if (bb) bb.style.backgroundImage = '';
