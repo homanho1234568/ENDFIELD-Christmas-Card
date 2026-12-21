@@ -2865,3 +2865,9 @@ body:has(.bottom-dock.is-visible) .gyro-early { display: none !important; }
 .cover-art { transform: scale(1.16) translateX(4%); object-fit: cover !important; }
 .back-text { padding-top: 11%; }
 .cover-title,.back-happy { font-family: 'Dancing Script','Segoe Script',cursive !important; }
+
+.back-foot { font-size: 0 !important; }
+.back-perlica { z-index: 5 !important; display: block !important; }
+.back-contours { z-index: 0 !important; }
+.cover-title-wrap { z-index: 20 !important; display: block !important; }
+.cover-title { display: block !important; opacity: 1 !important; visibility: visible !important; }
