@@ -2798,3 +2798,16 @@ body:has(#cardStack.is-open) .gyro-early-btn { display: none; }
 .sheet-bottom { box-shadow: 0 2px 0 #d8c9a8, 0 4px 0 #c9b891, 0 6px 0 rgba(0,0,0,0.18), 0 18px 38px rgba(0,0,0,0.5); }
 .envelope { box-shadow: 0 3px 0 #d8c9a8, 0 6px 0 #c9b891, 0 22px 44px rgba(0,0,0,0.5); }
 .env-spin-back { transform: rotateY(180deg) translateZ(5px); }
+
+/* Front/back only: back face design (Canva latest) */
+.back-bottom { background: #EAF6EC !important; position: relative; overflow: hidden; align-items: stretch !important; justify-content: flex-start !important; text-align: left; }
+.back-text { position: relative; z-index: 2; width: 56%; padding: 6% 0 8% 7%; color: #1C1C1C; display: flex; flex-direction: column; }
+.back-eyebrow { font-size: 10px; letter-spacing: 0.18em; font-weight: 700; }
+.back-to { margin-top: 10%; font-size: clamp(15px, 3.4vw, 22px); font-weight: 800; letter-spacing: 0.06em; }
+.back-lines { margin-top: 6%; font-size: clamp(12px, 2.6vw, 16px); line-height: 1.9; }
+.back-lines p { margin: 0; }
+.back-from { margin-top: auto; font-size: clamp(11px, 2.4vw, 14px); font-weight: 700; letter-spacing: 0.08em; }
+.back-tree { position: absolute; right: 4%; top: 12%; height: 68%; width: auto; z-index: 1; }
+.back-foot { position: absolute; left: 0; right: 0; bottom: 3.5%; text-align: center; font-size: 9px; letter-spacing: 0.3em; color: #1C1C1C; z-index: 2; }
+#cardStack.is-open .card-spin-back { inset: auto 0 0 0; height: var(--sheet-h); }
+#cardStack.is-open .back-cover { display: none; }

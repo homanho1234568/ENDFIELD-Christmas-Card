@@ -277,7 +277,7 @@
     if (!artScriptPromises[idx]) {
       artScriptPromises[idx] = new Promise((resolve) => {
         const sc = document.createElement('script');
-        sc.src = `art-${idx + 1}.js?v=20261218v`;
+        sc.src = `art-${idx + 1}.js?v=20261221a`;
         sc.onload = () => resolve((window.EF_ART || {})[idx] || '');
         sc.onerror = () => resolve('');
         document.head.appendChild(sc);
@@ -919,7 +919,12 @@
     botBlessing.innerHTML = '';
     const lines = custom.body ? custom.body.split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 8) : card.lines;
     document.querySelector('.bot-merry').textContent = custom.title || 'Merry Christmas';
-    document.getElementById('botFrom').textContent = custom.from ? `FROM // ${custom.from}` : '';
+    document.getElementById('botFrom').textContent = `FROM // ${custom.from || '管理員'}`;
+    document.getElementById('backTo').textContent = `TO // ${recipientName}`;
+    document.getElementById('backFrom').textContent = `FROM // ${custom.from || '管理員'}`;
+    document.getElementById('backLines').innerHTML = lines.map((l) => `<p>${l}</p>`).join('');
+    const bt = document.getElementById('backTree');
+    if (bt && window.EF_STICKERS && window.EF_STICKERS.tree) bt.src = window.EF_STICKERS.tree;
     document.getElementById('topToName').textContent = recipientName;
     document.getElementById('topFromName').textContent = custom.from || 'ENDFIELD';
     lines.forEach((line, i) => {
@@ -1125,39 +1130,26 @@
     if (performance.now() < suppressArtClickUntil) return;
     if (isCardOpen || isAnimating) return;
     isAnimating = true;
-    pauseSnow = true;
     playOpenChord();
-
-    cardStack.classList.add('is-dipping');
-    setTimeout(() => {
-      cardStack.classList.remove('is-dipping', 'is-closed');
-      cardStack.classList.add('is-opening');
-      shockRing1.classList.add('is-firing');
-      shockRing2.classList.add('is-firing');
-      spawnBurst();
-
-      // Hard midpoint swap guarantees ZERO mirrored cover bleed
-      setTimeout(() => {
-        lidHinge.classList.add('is-past-mid');
-      }, motionDelay(420));
-
-      setTimeout(() => {
-        cardStack.classList.remove('is-opening');
-        cardStack.classList.add('is-open');
+    renderCardContent(false);
+    const from = dragY;
+    const target = Math.round(from / 360) * 360 + 180;
+    const t0 = performance.now();
+    const dur = motionDelay(750) || 1;
+    (function step(now) {
+      const p = Math.min(1, (now - t0) / dur);
+      const e = 1 - Math.pow(1 - p, 3);
+      setDrag(dragX * (1 - e), from + (target - from) * e);
+      if (p < 1) requestAnimationFrame(step);
+      else {
         isCardOpen = true;
         isAnimating = false;
-        pauseSnow = false;
-        topSheen.classList.add('is-sweeping');
-        botSheen.classList.add('is-sweeping');
         bottomDock.classList.add('is-visible');
-        scrambleTo(botRecipient, `TO // ${recipientName}`, 520);
-        renderCardContent(true);
         maybeStartFrost();
         startMusic();
-        updateScrollNavActive();
         schedulePreloadRemaining();
-      }, motionDelay(1060));
-    }, motionDelay(140));
+      }
+    })(t0);
   }
 
   cardCover.addEventListener('click', openCard3D);
