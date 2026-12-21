@@ -2917,3 +2917,4 @@ body .cover-layout .cover-title { font-size: calc(var(--sheet-w) * 0.0937) !impo
 .back-happy { top: 71% !important; }
 body .cover-layout .cover-title { font-size: calc(var(--sheet-w) * 0.068) !important; }
 .cover-title::after { color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important; }
+.back-perlica { left: 35% !important; bottom: 8% !important; width: 14% !important; }
