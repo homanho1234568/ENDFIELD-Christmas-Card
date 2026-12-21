@@ -2899,3 +2899,4 @@ body .cover-layout .cover-title { color: #FFB800 !important; -webkit-text-fill-c
 .back-lines { font-family: 'ZCOOL KuaiLe','PingFang HK',sans-serif !important; letter-spacing: 0.04em; }
 .back-perlica { left: 3% !important; bottom: 9% !important; width: 18% !important; z-index: 8 !important; opacity: 1 !important; filter: brightness(0.62) contrast(1.7) !important; }
 .back-from { position: relative; z-index: 9; background: #F9FFF7; padding-right: 6px; }
+.back-lines { font-family: 'Ma Shan Zheng','PingFang HK',cursive !important; font-size: clamp(13px,2.7vw,17px) !important; }
