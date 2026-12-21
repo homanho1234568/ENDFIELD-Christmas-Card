@@ -2882,3 +2882,9 @@ body:has(.bottom-dock.is-visible) .gyro-early { display: none !important; }
 .env-card-slip.has-cover .env-slip-title { font-family: 'Dancing Script',cursive; color: #FFB300; background: none; -webkit-background-clip: initial; }
 .env-card-slip.has-cover .env-slip-title::after { content:'ENDFIELD'; display:block; text-align:center; font-family:Arial,sans-serif; font-style:italic; font-weight:800; font-size:9px; letter-spacing:0.18em; color:#fff; }
 .back-perlica { opacity: 1 !important; filter: contrast(1.25) saturate(1.1); }
+
+.cover-title-wrap.is-off { display: block !important; }
+.cover-layout .cover-title { color: #FFB800 !important; }
+.back-contours { width: 16% !important; height: 47% !important; }
+.back-from { margin-top: 5%; }
+.back-text { padding-bottom: 16%; }
