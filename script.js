@@ -277,7 +277,7 @@
     if (!artScriptPromises[idx]) {
       artScriptPromises[idx] = new Promise((resolve) => {
         const sc = document.createElement('script');
-        sc.src = `art-${idx + 1}.js?v=20261221d`;
+        sc.src = `art-${idx + 1}.js?v=20261221e`;
         sc.onload = () => resolve((window.EF_ART || {})[idx] || '');
         sc.onerror = () => resolve('');
         document.head.appendChild(sc);
@@ -923,6 +923,9 @@
     document.getElementById('backTo').textContent = `TO // ${recipientName}`;
     document.getElementById('backFrom').textContent = `FROM // ${custom.from || '管理員'}`;
     document.getElementById('backLines').innerHTML = lines.map((l) => `<p>${l}</p>`).join('');
+    const bb = document.querySelector('.back-bottom');
+    if (bb && window.EF_CANVA_PAGES) bb.style.backgroundImage = `url("${window.EF_CANVA_PAGES.back}")`;
+    if (cardArtImg && window.EF_CANVA_PAGES) { cardArtImg.src = window.EF_CANVA_PAGES.front; cardArtImg.classList.remove('is-hidden'); }
     const bt = document.getElementById('backTree');
     if (bt && window.EF_BACK_ASSETS) bt.src = window.EF_BACK_ASSETS.tree;
     const bp = document.getElementById('backPerlica');

@@ -2839,3 +2839,10 @@ body:has(.bottom-dock.is-visible) .gyro-early { display: none !important; }
 .cover-title-wrap { position: absolute; left: 0; right: 0; bottom: 3%; text-align: center; z-index: 6; }
 .cover-title { font-family: 'Segoe Script','Brush Script MT',cursive; color: #FFB300; font-size: clamp(24px,6vw,44px); font-weight: 700; text-shadow: 0 1px 0 rgba(255,255,255,0.35); letter-spacing: 0; text-transform: none; }
 .cover-title::after { content: 'ENDFIELD'; display: block; font-family: inherit; font-size: 9px; letter-spacing: 0.18em; color: #fff; margin-top: -4px; }
+
+/* Perfect restoration: original Canva pages as-is */
+.back-bottom { background-size: cover; background-position: center; }
+.back-tree,.back-happy,.back-perlica,.back-divider,.back-foot,.back-eyebrow { display: none !important; }
+.back-text { width: 42%; padding: 14% 0 0 6%; }
+.back-to { margin-top: 0; }
+.cover-title-wrap { display: none !important; }
