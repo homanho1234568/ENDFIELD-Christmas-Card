@@ -277,7 +277,7 @@
     if (!artScriptPromises[idx]) {
       artScriptPromises[idx] = new Promise((resolve) => {
         const sc = document.createElement('script');
-        sc.src = `art-${idx + 1}.js?v=20261221b`;
+        sc.src = `art-${idx + 1}.js?v=20261221c`;
         sc.onload = () => resolve((window.EF_ART || {})[idx] || '');
         sc.onerror = () => resolve('');
         document.head.appendChild(sc);
@@ -924,7 +924,9 @@
     document.getElementById('backFrom').textContent = `FROM // ${custom.from || '管理員'}`;
     document.getElementById('backLines').innerHTML = lines.map((l) => `<p>${l}</p>`).join('');
     const bt = document.getElementById('backTree');
-    if (bt && window.EF_STICKERS && window.EF_STICKERS.tree) bt.src = window.EF_STICKERS.tree;
+    if (bt && window.EF_BACK_ASSETS) bt.src = window.EF_BACK_ASSETS.tree;
+    const bp = document.getElementById('backPerlica');
+    if (bp && window.EF_BACK_ASSETS) bp.src = window.EF_BACK_ASSETS.perlica;
     document.getElementById('topToName').textContent = recipientName;
     document.getElementById('topFromName').textContent = custom.from || 'ENDFIELD';
     lines.forEach((line, i) => {

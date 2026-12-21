@@ -2820,3 +2820,16 @@ body:has(#cardStack.is-open) .gyro-early-btn { display: none; }
 .back-from { margin-top: 8%; }
 .back-tree { width: 36%; height: 72%; object-fit: contain; object-position: center bottom; }
 body:has(.bottom-dock.is-visible) .gyro-early { display: none !important; }
+
+/* Exact Canva design DAHeEUIV43U (560x397) */
+.back-bottom { background: #F7FBF3 !important; }
+.back-divider { position: absolute; left: 50%; top: 6%; bottom: 10%; width: 1px; background: rgba(28,28,28,0.14); z-index: 1; }
+.back-text { width: 48%; padding: 5% 0 12% 5%; }
+.back-eyebrow { font-size: clamp(8px,1.8vw,11px); }
+.back-to { margin-top: 2%; font-size: clamp(13px,3vw,19px); font-weight: 500; letter-spacing: 0.04em; }
+.back-lines { margin-top: 7%; }
+.back-tree { right: 9%; top: 9%; width: 31%; height: 62%; object-fit: contain; }
+.back-happy { position: absolute; right: 7%; bottom: 13%; font-family: 'Segoe Script','Brush Script MT',cursive; font-size: clamp(13px,3vw,20px); color: #4A5D4A; transform: rotate(-3deg); z-index: 2; }
+.back-perlica { position: absolute; left: 4%; bottom: 11%; width: 17%; z-index: 2; }
+.back-foot { bottom: 4%; font-size: clamp(7px,1.6vw,10px); letter-spacing: 0.22em; font-weight: 700; }
+.back-foot::before,.back-foot::after { content:''; display:inline-block; vertical-align:middle; width:22%; height:1px; background:#1C1C1C; margin:0 4%; }
