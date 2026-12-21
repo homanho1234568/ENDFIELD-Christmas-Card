@@ -2876,3 +2876,8 @@ body:has(.bottom-dock.is-visible) .gyro-early { display: none !important; }
 .back-eyebrow { font-family: Arial,Helvetica,sans-serif; font-weight: 800; letter-spacing: 0.08em; }
 .back-foot { font-size: clamp(7px,1.6vw,10px) !important; font-family: Arial,Helvetica,sans-serif; font-weight: 800; letter-spacing: 0.22em; }
 .back-foot::before,.back-foot::after { content:''; display:inline-block; vertical-align:middle; width:22%; height:1px; background:#1C1C1C; margin:0 4%; }
+
+.env-card-slip.has-cover { background-size: cover; background-position: center; justify-content: flex-end; padding-bottom: 4%; }
+.env-card-slip.has-cover .cotton-grain,.env-card-slip.has-cover .contour-layer,.env-card-slip.has-cover .env-slip-sub { display: none; }
+.env-card-slip.has-cover .env-slip-title { font-family: 'Dancing Script',cursive; color: #FFB300; background: none; -webkit-background-clip: initial; }
+.env-card-slip.has-cover .env-slip-title::after { content:'ENDFIELD'; display:block; text-align:center; font-family:Arial,sans-serif; font-style:italic; font-weight:800; font-size:9px; letter-spacing:0.18em; color:#fff; }
