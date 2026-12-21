@@ -2853,3 +2853,14 @@ body:has(.bottom-dock.is-visible) .gyro-early { display: none !important; }
 :root { --sheet-w: min(92vw, 660px, calc(72dvh * 1.408)); --sheet-h: calc(var(--sheet-w) * 397 / 559); }
 .back-bottom { background-size: contain !important; background-repeat: no-repeat; background-color: #F9FFF7 !important; }
 .back-text { padding-top: 11%; }
+
+/* Original images + text, random covers kept, exact Canva layout */
+.back-bottom { background-image: none !important; background-color: #F9FFF7 !important; }
+.back-tree,.back-happy,.back-perlica,.back-divider,.back-foot,.back-eyebrow { display: block !important; }
+.back-eyebrow img { height: 11px; width: auto; display: block; }
+.back-foot img { width: 68%; height: auto; display: block; margin: 0 auto; }
+.back-foot::before,.back-foot::after { display: none; }
+.back-contours { position: absolute; right: 0; bottom: 0; width: 51%; height: 47%; object-fit: cover; object-position: right bottom; z-index: 0; opacity: 0.9; }
+.cover-title-wrap { display: block !important; bottom: 1.5%; }
+.cover-art { transform: scale(1.16) translateX(4%); object-fit: cover !important; }
+.back-text { padding-top: 11%; }

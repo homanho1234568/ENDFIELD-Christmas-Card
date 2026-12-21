@@ -277,7 +277,7 @@
     if (!artScriptPromises[idx]) {
       artScriptPromises[idx] = new Promise((resolve) => {
         const sc = document.createElement('script');
-        sc.src = `art-${idx + 1}.js?v=20261221g`;
+        sc.src = `art-${idx + 1}.js?v=20261221h`;
         sc.onload = () => resolve((window.EF_ART || {})[idx] || '');
         sc.onerror = () => resolve('');
         document.head.appendChild(sc);
@@ -924,8 +924,12 @@
     document.getElementById('backFrom').textContent = `FROM // ${custom.from || '管理員'}`;
     document.getElementById('backLines').innerHTML = lines.map((l) => `<p>${l}</p>`).join('');
     const bb = document.querySelector('.back-bottom');
-    if (bb && window.EF_CANVA_PAGES) bb.style.backgroundImage = `url("${window.EF_CANVA_PAGES.back}")`;
-    if (cardArtImg && window.EF_CANVA_PAGES) { cardArtImg.src = window.EF_CANVA_PAGES.front; cardArtImg.classList.remove('is-hidden'); }
+    if (bb) bb.style.backgroundImage = '';
+    if (window.EF_ORIGINAL_PARTS) {
+      const eb=document.querySelector('.back-eyebrow'); if(eb) eb.innerHTML=`<img src="${window.EF_ORIGINAL_PARTS.eyebrow}" alt="ARKNIGHTS: ENDFIELD">`;
+      const ft=document.querySelector('.back-foot'); if(ft) ft.innerHTML=`<img src="${window.EF_ORIGINAL_PARTS.footer}" alt="ENDFIELD INDUSTRIES">`;
+      let ct=document.querySelector('.back-contours'); if(!ct&&bb){ct=document.createElement('img');ct.className='back-contours';bb.appendChild(ct);} if(ct) ct.src=window.EF_ORIGINAL_PARTS.contours;
+    }
     const bt = document.getElementById('backTree');
     if (bt && window.EF_BACK_ASSETS) bt.src = window.EF_BACK_ASSETS.tree;
     const bp = document.getElementById('backPerlica');
@@ -961,8 +965,7 @@
     } else if (st.status === 'local' || st.status === 'remote') {
       artLoading.classList.add('is-hidden');
       artError.classList.remove('is-visible');
-      if (window.EF_CANVA_PAGES) { if (cardArtImg.src !== window.EF_CANVA_PAGES.front) cardArtImg.src = window.EF_CANVA_PAGES.front; }
-      else if (cardArtImg.src !== st.url) cardArtImg.src = st.url;
+      if (cardArtImg.src !== st.url) cardArtImg.src = st.url;
       if (cardArtImg.dataset.decodedSrc !== st.url) {
         cardArtImg.dataset.decodedSrc = st.url;
         if (cardArtImg.decode) cardArtImg.decode().catch(() => {});
