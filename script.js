@@ -13,7 +13,7 @@
   }
 
   /* ======================================================================
-     1. HARDCODED 5 CARDS & ENDFIELD BLESSINGS
+     1. HARDCODED 6 CARDS & ENDFIELD BLESSINGS
      ====================================================================== */
   const CARDS = [
     {
@@ -60,6 +60,15 @@
         '所有風霜與遠行，終將在重逢的燈火裡落腳。',
         '聖誕快樂，願新年順遂無虞。'
       ]
+    },
+    {
+      id: 'DhWwxQAkYo2',
+      code: 'EF-XMAS-06',
+      lines: [
+        '彩燈已沿著協議網絡一盞盞亮起，',
+        '禮物與笑聲都準時抵達，今夜只管安心拆封。',
+        '聖誕快樂，願你被溫暖包圍。'
+      ]
     }
   ];
 
@@ -71,7 +80,8 @@
     { design: 'b', tint: 'gray', label: '02 冷庫' },
     { design: 'b', tint: 'gray', label: '02 冷庫' },
     { design: 'c', tint: 'night', label: '03 夜班' },
-    { design: 'b', tint: 'mint', label: '02 冷庫' }
+    { design: 'b', tint: 'mint', label: '02 冷庫' },
+    { design: 'a', tint: 'warm', label: '01 暖桃' }
   ];
   const DESIGN_ORDER = [
     { design: 'a', label: '01 暖桃' },
@@ -277,7 +287,7 @@
     if (!artScriptPromises[idx]) {
       artScriptPromises[idx] = new Promise((resolve) => {
         const sc = document.createElement('script');
-        sc.src = `art-${idx + 1}.js?v=20261221z`;
+        sc.src = `art-${idx + 1}.js?v=20261225a`;
         sc.onload = () => resolve((window.EF_ART || {})[idx] || '');
         sc.onerror = () => resolve('');
         document.head.appendChild(sc);
