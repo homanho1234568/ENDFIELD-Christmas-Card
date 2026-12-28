@@ -1056,7 +1056,7 @@
   function openEnvelope() {
     if (performance.now() < suppressArtClickUntil) return;
     if (custom.unlock && Date.now() < new Date(custom.unlock).getTime()) {
-      showToast('時光倒數鎖未到時間，信封仲封住。');
+      showToast('時光倒數鎖未到時間，信封仍然封住。');
       return;
     }
     if (isEnvelopeBusy) return;
@@ -1379,7 +1379,7 @@
     closeMoreMenu();
     stopMusic();
     resetCardClosed();
-    showToast('聖誕卡已合上，㩒封面可以再展開。');
+    showToast('聖誕卡已合上，點按封面可以再展開。');
   });
 
   btnRename.addEventListener('click', () => {
@@ -1465,7 +1465,7 @@
         } catch (_) {
           btn.disabled = false;
           btn.textContent = '套用';
-          showToast('這條連結載入不到圖片，未有套用。');
+          showToast('這條連結無法載入圖片，尚未套用。');
           return;
         }
         slotStates[idx].status = 'remote';
@@ -1679,21 +1679,21 @@
 
 
   const TEMPLATES = {
-    warm: { title: 'Merry Christmas', body: '雪落塔衛二，燈火正暖。\n願你呢個冬天，有人陪你飲熱朱古力，\n有好消息敲門，有好夢陪你瞓。\n聖誕快樂，新一年順順利利。' },
-    friend: { title: 'Joy & Warmth', body: '老友，聖誕快樂！\n多謝你今年陪我笑、陪我癲。\n新一年繼續一齊打機、一齊食好西，\n友誼長存，唔准走數。' },
-    lover: { title: 'With All My Love', body: '呢個聖誕，因為有你先完整。\n願往後每個冬天，\n都可以牽住你隻手，慢慢行。\n我愛你，聖誕快樂。' },
-    teacher: { title: 'With Gratitude', body: '老師，聖誕快樂。\n多謝你今年嘅教導同包容，\n令我學識咗好多課本以外嘅嘢。\n祝你身體健康，桃李滿門。' },
-    family: { title: 'Home & Warmth', body: '屋企人，聖誕快樂。\n有你哋喺度，邊度都係屋企。\n願新一年全家平安健康，\n日日都有熱飯同笑聲。' }
+    warm: { title: 'Merry Christmas', body: '雪落塔衛二，燈火正暖。\n願你這個冬天，有人陪你喝熱朱古力，\n有好消息敲門，有好夢相伴。\n聖誕快樂，新一年順順利利。' },
+    friend: { title: 'Joy & Warmth', body: '老友，聖誕快樂！\n謝謝你今年陪我笑、陪我鬧。\n新一年繼續一起打機、一起吃好東西，\n友誼長存，不許食言。' },
+    lover: { title: 'With All My Love', body: '這個聖誕，因為有你才完整。\n願往後每個冬天，\n都可以牽著你的手，慢慢走。\n我愛你，聖誕快樂。' },
+    teacher: { title: 'With Gratitude', body: '老師，聖誕快樂。\n謝謝你今年的教導與包容，\n讓我學會了許多課本以外的事。\n祝你身體健康，桃李滿門。' },
+    family: { title: 'Home & Warmth', body: '家人，聖誕快樂。\n有你們在，哪裏都是家。\n願新一年全家平安健康，\n每天都有熱飯與笑聲。' }
   };
   const POEMS = [
     '雪落無聲，燈火有情。\n願你歲歲平安，年年有餘。',
     '冬夜漫長，星光不負趕路人。\n聖誕快樂，願望成真。',
-    '一爐暖火，一盞熱茶，\n一個掛念你嘅人，呢個就係聖誕。',
+    '一爐暖火，一盞熱茶，\n一個掛念你的人，這就是聖誕。',
     '雪花落在肩上，\n好運落在你身上。',
-    '願你嘅冬天唔凍，\n願你嘅心永遠有光。',
-    '塔衛二嘅雪，跨越星海，\n只為同你講一句：聖誕快樂。',
-    '鐘聲響起，願望起飛，\n飛去你心入面最想去嘅地方。',
-    '寒冬入面最暖嘅，\n係有人記得你。'
+    '願你的冬天不冷，\n願你的心永遠有光。',
+    '塔衛二的雪，跨越星海，\n只為對你說一句：聖誕快樂。',
+    '鐘聲響起，願望起飛，\n飛往你心裏最想去的地方。',
+    '寒冬裏最溫暖的，\n是有人記得你。'
   ];
 
   function encodeCustom() {
@@ -1770,7 +1770,7 @@
     hint.textContent = '時光倒數鎖封印中…';
     const tick = () => {
       const diff = target - Date.now();
-      if (diff <= 0) { updateCountdown(); showToast('時間到，可以拆封啦！'); return; }
+      if (diff <= 0) { updateCountdown(); showToast('時間到，可以拆封了！'); return; }
       const d = Math.floor(diff / 86400000);
       const h = Math.floor(diff / 3600000) % 24;
       const m = Math.floor(diff / 60000) % 60;
@@ -1982,7 +1982,7 @@
     isEnvelopeBusy = false;
     setStage('envelope');
     updateCountdown();
-    showToast('全螢幕預覽：拆開信封睇下效果。');
+    showToast('全螢幕預覽：拆開信封查看效果。');
   });
   $('btnMakerShare').addEventListener('click', () => {
     closeModal(makerDrawer);
@@ -2033,7 +2033,7 @@
   $('mkPhoto').addEventListener('change', (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) { showToast('相片要 5MB 以下。'); return; }
+    if (file.size > 5 * 1024 * 1024) { showToast('相片須為 5MB 以下。'); return; }
     const reader = new FileReader();
     reader.onload = () => {
       const img = new Image();
@@ -2047,10 +2047,10 @@
         $('polaroidImg').src = data;
         $('polaroid').hidden = false;
         try { localStorage.setItem('ef_xmas_photo', data); } catch (_) {}
-        showToast('相片已貼上，上載緊去分享連結…');
+        showToast('相片已貼上，正在上載至分享連結…');
         uploadMedia('photo', data).then((id) => {
-          if (id) { custom.photoId = id; writeUrlState(); showToast('相片已加入分享連結，收件人睇得到。'); }
-          else showToast('相片上載失敗，只會喺呢部機顯示。');
+          if (id) { custom.photoId = id; writeUrlState(); showToast('相片已加入分享連結，收件人看得到。'); }
+          else showToast('相片上載失敗，只會在此裝置顯示。');
         });
       };
       img.src = reader.result;
@@ -2071,7 +2071,7 @@
   $('btnRecord').addEventListener('click', async () => {
     if (recorder && recorder.state === 'recording') { recorder.stop(); return; }
     if (!navigator.mediaDevices || !window.MediaRecorder) {
-      showToast('呢個瀏覽器唔支援錄音。');
+      showToast('此瀏覽器不支援錄音。');
       return;
     }
     try {
@@ -2088,7 +2088,7 @@
         const vr = new FileReader();
         vr.onload = () => uploadMedia('voice', vr.result).then((id) => {
           if (id) { custom.voiceId = id; writeUrlState(); showToast('語音已加入分享連結，收件人聽得到。'); }
-          else showToast('語音上載失敗，只會喺呢部機播放。');
+          else showToast('語音上載失敗，只會在此裝置播放。');
         });
         vr.readAsDataURL(blob);
         $('btnRecord').textContent = '● 重新錄音';
@@ -2099,7 +2099,7 @@
       $('recordNote').textContent = '錄音中…最長 15 秒';
       recordTimer = setTimeout(() => { if (recorder.state === 'recording') recorder.stop(); }, 15000);
     } catch (_) {
-      showToast('拎唔到麥克風權限。');
+      showToast('無法取得麥克風權限。');
     }
   });
   $('voicePlay').addEventListener('click', () => {
@@ -2262,9 +2262,9 @@
       gyroOn = true;
       $('btnGyro').textContent = '體感3D ✓'; document.querySelectorAll('[data-gyro-proxy]').forEach((b) => { b.textContent = '體感3D ✓'; });
       $('btnGyro').setAttribute('aria-pressed', 'true');
-      showToast('體感3D 已開，傾斜手機睇卡片角度。');
+      showToast('體感3D 已開，傾斜手機查看卡片角度。');
     } catch (_) {
-      showToast('呢部裝置唔支援體感3D。');
+      showToast('此裝置不支援體感3D。');
     }
   });
   document.querySelectorAll('[data-gyro-proxy]').forEach((b) => b.addEventListener('click', () => $('btnGyro').click()));

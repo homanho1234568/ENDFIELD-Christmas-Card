@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@50..125,100..900&family=Cormorant+Garamond:ital,wght@1,700&family=JetBrains+Mono:wght@400;700&family=Noto+Serif+TC:wght@500;700&family=LXGW+WenKai+TC:wght@400;700&family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261225a" />
+  <link rel="stylesheet" href="style.css?v=20261228a" />
 </head>
 <body data-stage="input" data-design="a" data-tint="warm">
   <div class="global-bg" aria-hidden="true"></div>
@@ -93,7 +93,7 @@
       <div class="env-hint" id="envHint">點擊火漆拆封 · 滑動旋轉360°</div>
       <button class="gyro-early-btn" data-gyro-proxy type="button">體感3D</button>
       <div class="countdown-box" id="countdownBox" hidden>
-        <div class="countdown-label">// 時光倒數鎖 · 時間到先可以拆封，距離拆封仲有</div>
+        <div class="countdown-label">// 時光倒數鎖 · 時間到才可拆封，距離拆封還有</div>
         <div class="countdown-time" id="countdownTime">--:--:--</div>
       </div>
     </div>
@@ -169,7 +169,7 @@
           </div>
 
           <div class="frost-layer" id="frostLayer" hidden>
-            <div class="frost-hint">用手指抹走霜面，揭開祝福</div>
+            <div class="frost-hint">用手指抹去霜面，揭開祝福</div>
             <button class="mini-btn frost-btn" id="btnDefrost" type="button">一鍵除霜</button>
           </div>
 
@@ -313,7 +313,7 @@
         <button class="mini-btn secondary" id="btnCloseMaker" type="button">關閉</button>
       </div>
       <div class="maker-tabs" role="tablist">
-        <button class="maker-tab is-active" data-tab="0" type="button">1 揀款式</button>
+        <button class="maker-tab is-active" data-tab="0" type="button">1 選擇款式</button>
         <button class="maker-tab" data-tab="1" type="button">2 祝福內容</button>
         <button class="maker-tab" data-tab="2" type="button">3 相片語音</button>
         <button class="maker-tab" data-tab="3" type="button">4 特效音樂</button>
@@ -321,7 +321,7 @@
       </div>
 
       <div class="maker-page is-active" data-page="0">
-        <div class="maker-label">// 揀款式（封面插畫 + 內頁設計）</div>
+        <div class="maker-label">// 選擇款式（封面插畫 + 內頁設計）</div>
         <div class="maker-cards" id="makerCards"></div>
         <div class="maker-label">// 內頁設計</div>
         <div class="maker-opts" id="makerDesigns">
@@ -349,7 +349,7 @@
         <label class="maker-label" for="mkTitle">賀卡主標題</label>
         <input class="maker-input" id="mkTitle" maxlength="32" placeholder="Merry Christmas" />
         <label class="maker-label" for="mkBody">祝福內文（每行一句）</label>
-        <textarea class="maker-input maker-textarea" id="mkBody" rows="5" maxlength="240" placeholder="寫低你嘅祝福…"></textarea>
+        <textarea class="maker-input maker-textarea" id="mkBody" rows="5" maxlength="240" placeholder="寫下你的祝福…"></textarea>
         <div class="maker-label">// 字體風格</div>
         <div class="maker-opts" id="mkFonts">
           <button class="maker-opt" data-font="classic" type="button">經典明體</button>
@@ -373,7 +373,7 @@
         <div class="maker-label">// 15 秒語音祝福（分享連結可聽）</div>
         <button class="mini-btn" id="btnRecord" type="button">● 開始錄音</button>
         <span class="maker-note" id="recordNote">未錄製</span>
-        <p class="maker-note">相片同語音只保存在呢部裝置，分享連結唔會包含佢哋。</p>
+        <p class="maker-note">相片與語音只保存在此裝置，分享連結不會包含它們。</p>
       </div>
 
       <div class="maker-page" data-page="3">
@@ -463,7 +463,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
-  <script src="stickers.js?v=20261225a" defer></script>
-  <script src="script.js?v=20261225a" defer></script>
+  <script src="stickers.js?v=20261228a" defer></script>
+  <script src="script.js?v=20261228a" defer></script>
 </body>
 </html>
